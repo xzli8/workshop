@@ -9,6 +9,7 @@
 % \usepackage{zh_CN-Adobefonts_internal} % Simplified Chinese Support using system fonts
 \usepackage{linespacing_fix} % disable extra space before next section
 \usepackage{cite}
+\renewenvironment{onehalfspacing}{\begin{spacing}{1.0}}{\end{spacing}} % tighter line spacing to fit 4 pages
 
 \begin{document}
 \pagenumbering{gobble} % suppress displaying page number
@@ -37,7 +38,7 @@
 
 \datedsubsection{\textbf{美团}}{2020.07 -- 2024.04}
 \role{中级后端开发工程师，到家医药导购交易组：负责用户API系统架构的重构升级\\
-      初级后端开发工程师，到家医药活动营销组：负责C端与B端营销活动体系的构建和需求交付}
+      初级后端开发工程师，到家医药营销组：负责C端与B端营销体系的构建和需求交付}
 
 
 \section{\faCogs\ 工作技能}
@@ -57,10 +58,10 @@
 
 \begin{itemize}
     \item \textbf{编排：主Agent统筹，子Agent分治}。主Agent将Fashion、Account、FAQ三个子Agent作为工具(manager模式)，跨领域并行调用再汇总，单领域直接透传。FAQ为检索$\rightarrow$重排$\rightarrow$作答的固定链路，Fashion、Account为ReAct agent。全部模型输出结构化，终态由类型保证，异常出口由代码兜底。
-    \item \textbf{Function Calling：模型决策，代码约束}。将商品检索、订阅、订单、收据、FAQ等业务能力及天气等第三方服务封装为Agent可调用的工具，Fashion、Account中由模型自主选择与组合工具，代码在三处施加约束：入参——检索条件经词表清洗与契约校验，0件时回传模型放宽条件；身份——user\_id由代码注入、模型不可见；高风险操作——执行前以LangGraph interrupt挂起，状态存入Postgres checkpointer，用户审批后恢复执行存档中冻结的那次调用，恢复前校验本人与待审批状态，挡住越权与重复执行。同一套工具另封装为MCP Server(服务端注入身份、elicitation确认高风险操作)，供外部Agent复用。
+    \item \textbf{Function Calling：模型决策，代码约束}。商品检索、订阅、订单、FAQ等业务能力封装为工具，由Agent自主选择与组合；代码负责入参契约校验，并注入模型不可见的用户身份。高风险操作以LangGraph interrupt挂起，用户审批并校验本人后，只恢复执行一次冻结的调用。同一套工具另封装为MCP Server，供外部Agent复用。
     \item \textbf{记忆与RAG：混合召回，预算截断}。窗口按token预算截断，窗口外做增量摘要，并以向量+关键词双路召回、RRF融合；FAQ混合检索取10条候选、LLM重排后截前5条，回答只引用真正给过模型的段落编号。
     \item \textbf{评测驱动：分层建集，对照回归}。按单元、链路、端到端建立10个LangSmith数据集(共760条)，评测器全部代码实现、可复现；评模型决策时外部依赖换假数据隔离，评结果质量时打真实服务；改动后多次运行并以改动前代码对照，区分波动与退化。
-    \item \textbf{效果：评测通过98\%，秒级响应，单轮半美分}。Account工具选择与事实79/80，人工审批与执行次数40/40（三次重复全过）；FAQ检索命中147/150（单路向量134/150），意图分类148/150；长上下文30/30（仅窗口9/30）；Fashion条件抽取98/100、工具决策49/50，终态完整性50/50；实测单轮回复(至少2次LLM调用)P99约5.7s(SSE实时推送处理进度)，单轮平均成本约0.5美分(提示词缓存命中率85\%)。
+    \item \textbf{效果：客服工单降约30\%，加入衣箱提升约12\%}。订阅、订单、平台规则三类客服工单因Maya直接作答下降约30\%；两周50/50 A/B实验中，使用Maya的用户加入衣箱的比例提升约12\%。线上稳定且便宜：回归评测通过率98\%，单轮P99约5.7s，单轮平均成本约0.5美分。
 \end{itemize}
 \end{onehalfspacing}
 
@@ -95,20 +96,20 @@
 \end{itemize}
 \end{onehalfspacing}
 
-\datedsubsection{\textbf{Amazon供应商账户管理系统全球化扩展}}{核心开发者}
+\datedsubsection{\textbf{Amazon供应商账户管理优化系统(VAMOS)}}{核心开发者}
 \begin{onehalfspacing}
-\textbf{项目背景}：VAMOS是Amazon电商供应商账户管理系统，首发于日本站，后续扩展至欧洲、巴西、墨西哥等站点。本人所在团队作为平台方，为各站点业务团队提供多租户的底层服务框架与前端核心交互，各站点在其上实现自己的业务逻辑。\\
+\textbf{项目背景}：VAMOS是Amazon的供应商账户管理优化系统(Vendor Account Management Optimal System)，首发于日本站，后续扩展至欧洲、巴西、墨西哥等站点。本人所在团队作为平台方，为各站点业务团队提供多租户的底层服务框架与前端核心交互，各站点在其上实现自己的业务逻辑。\\
 
 \begin{itemize}
     \item \textbf{性能：批量拉取，内存聚合}。欧洲站上线按维度汇总视图后接口持续超时，经日志、监控与链路追踪定位：欧洲站维度数远多于日本站，按维度逐个调用下游导致RPC量暴增、线程池耗尽。先扩容线程池保障按期上线，再改为单次RPC批量拉取明细、内存聚合，下游调用从数十至上百次降为1次，超时清零；方案沉淀为框架能力，供后续站点复用。
     \item \textbf{多租户：站点即租户，三层隔离}。以站点为租户，数据按站点分库分表，配置与部署按站点独立；各站点业务团队在同一套框架上实现自己的逻辑，互不影响。
-    \item \textbf{多站点前端：核心先行，快速迭代}。为多市场场景开发marketplace筛选组件。PM与UX方案含筛选模板、历史记录等附加功能，评估需10人日；提出先上线市场切换与精准筛选、预留扩展接口，4人日交付保障站点按期上线，上线后1周内补齐完整交互。
+    \item \textbf{通用前端组件：一次开发，各站点复用}。开发登录后多租户切换、多站点切换、多维度品类统一筛选等通用组件，新站点接入时直接复用，无需各自重复开发。
 \end{itemize}
 \end{onehalfspacing}
 
 \datedsubsection{\textbf{美团医药C端BFF层架构演进：硬编码 $\rightarrow$ DAG编排 $\rightarrow$ GraphQL}}{项目负责人}
 \begin{onehalfspacing}
-\textbf{项目背景}：美团医药用户API是医药C端所有请求的统一入口，负责将几十个领域服务的能力聚合、编排、整形后交付前端，即BFF(Backend For Frontend)层，以分布式多set部署(5个set共50台机器)承接C端高并发流量(峰值QPS约5k)。初期以硬编码方式开发，随业务规模与场景复杂度增长已难以支撑迭代。本项目历时六个月，分三阶段将其重构为Unit化、DAG调度、GraphQL契约的新架构。\\
+\textbf{项目背景}：美团医药用户API是医药C端所有请求的统一入口，负责将几十个领域服务的能力聚合、编排、整形后交付前端，即BFF(Backend For Frontend)层，以分布式多set部署(5个set共50台机器)承接C端高并发流量(峰值QPS约5k)。初期以硬编码方式开发，已跟不上业务增长。本项目历时六个月，分三阶段将其重构为Unit化、DAG调度、GraphQL契约的新架构。\\
 
 \textbf{工作内容}：本人担任项目负责人(带5名工程师)，负责前期调研、三阶段规划、整体设计与项目管理，并亲自实现第三阶段GraphQL与DAG引擎的对接。采用棘手问题攻坚、通用能力建设、能力上限探索三步走策略分段落地；迁移全程采用流量对比：老服务同步转发请求至新服务并对比两侧结果，不一致记录日志，收敛至零后切流，用户始终拿老服务结果，零影响平滑过渡。\\
 
@@ -116,17 +117,17 @@
     \item \textbf{第一阶段：棘手问题攻坚}（目标是低成本快速止血，允许不是最优解）\\
     \textbf{问题}：聚合逻辑以页面为组织单位，页面之下没有可复用单元，同一业务规则、容错、超时在各页面各有一份实现，改动需多处同步、极易漂移；并行结构由开发者从依赖手工推导，每个页面各推一遍。\\
     \textbf{方案}：将聚合逻辑拆为可复用的批式逻辑单元(Unit)，构建分层并行调度引擎，编排配置化。\\
-    \textbf{行动}：划分Unit并抽象统一批式接口，接口内置依赖声明、单元级超时、强弱依赖与降级值，线程池按下游隔离；引擎按依赖用Kahn算法自动分层，同层并行、层间串行，加载时校验环与未注册Unit；页面配置只列所需Unit，中间依赖由引擎补全。\\
+    \textbf{行动}：划分Unit并抽象统一批式接口，声明依赖、超时与降级值，线程池按下游隔离；引擎按依赖用Kahn算法分层，同层并行、层间串行，并根据页面配置自动补全传递依赖。\\
     \textbf{效果}：一个逻辑一份实现，开发迭代效率提升约30\%（口径：需求平均交付周期）。\\
     \item \textbf{第二阶段：通用能力建设}（目标是修正上一阶段的已知缺陷，构建当前最优解）\\
     \textbf{问题}：分层模型存在层间barrier，总延迟为各层最慢之和而非关键路径之和。\\
     \textbf{方案}：基于DAG的调度引擎，每个Unit只等待自身前驱，前驱完成即触发。\\
-    \textbf{行动}：开发DAG调度引擎（节点状态机CAS迁移、前驱计数触发）；失败沿边传播，强依赖失败仅跳过其下游子图、兄弟分支继续；请求级deadline下推至每个Unit的RPC超时；节点级trace输出请求时间轴；配置升级支持页面级强弱/超时覆盖与条件纳入。Unit与页面配置零改动，两代引擎消费同一张依赖图。\\
+    \textbf{行动}：开发由CAS节点状态机驱动的DAG调度引擎；强依赖失败仅跳过其下游子图，兄弟分支继续；请求级deadline下推至每个Unit的RPC超时，并以节点级trace输出请求时间轴。\\
     \textbf{效果}：核心接口P99平均降低30-40\%。\\
     \item \textbf{第三阶段：能力上限探索}（目标是解决架构层面的前后端耦合，探索能力上限）\\
     \textbf{问题}：响应形状在设计期固定于配置，每端每页一份，多端差异与任何形状变更都需后端改配置发版，数据能力与响应形状强耦合。\\
     \textbf{方案}：引入GraphQL，以schema作为前后端契约，将响应形状的决定权从设计期前置到前端请求期；schema管形状，DAG管取数。\\
-    \textbf{行动}：实现查询分析，将查询选中字段映射为Unit子图并补全传递依赖，交由DAG引擎执行，未选字段的Unit不执行；fetcher从请求级结果仓读取，Unit间数据仅沿依赖边传递（按生产者索引、写一次、按依赖读），消除共享上下文膨胀；parse/validate/查询分析结果按查询hash缓存，配合persisted query白名单与查询深度、复杂度限制；评估并否决了DataLoader+层级dispatch改造路线（仅修悬挂，barrier与跨分支依赖仍在）。\\
+    \textbf{行动}：实现查询分析，将选中字段映射为其依赖的Unit子图，未选字段的Unit不执行；Unit间数据经请求级结果仓、仅沿依赖边传递；解析结果按查询hash缓存，配合persisted query白名单与深度、复杂度限制。\\
     \textbf{效果}：前端字段变更、多端差异、新页面接入均在查询侧完成，不再依赖后端发版，开发效率再提升约20\%；后端页面配置归零；性能持平。\\
 \end{itemize}
 \end{onehalfspacing}
@@ -143,16 +144,16 @@
 \end{itemize}
 \end{onehalfspacing}
 
-\datedsubsection{\textbf{乡镇中小微企业生产资料管理ToB SaaS}}{独立开发者}
-\begin{onehalfspacing}
-\textbf{项目背景}：乡镇中小微企业的生产资料仍靠人工管理，效率低且易出错。本人独立完成从需求调研、方案设计、开发集成到上线运营的全流程。\\
-
-\begin{itemize}
-    \item \textbf{需求：用户调研，抽象模型}。与真实用户交流获取需求，梳理业务流程与细节，抽象出用户、商品、销售、工人等业务模型，评估可行性与收益。
-    \item \textbf{集成：打通线下设备}。后台网站(Java+React)承载核心管理；微信小程序对接蓝牙热敏打印机厂商SDK，为商品生成二维码并支持扫码操作商品。
-    \item \textbf{交付：上线运营，持续迭代}。腾讯云部署并完成域名认证与备案；编写用户手册、现场指导使用，按用户反馈持续升级。
-\end{itemize}
-\end{onehalfspacing}
+%\datedsubsection{\textbf{乡镇中小微企业生产资料管理ToB SaaS}}{独立开发者}
+%\begin{onehalfspacing}
+%\textbf{项目背景}：乡镇中小微企业的生产资料仍靠人工管理，效率低且易出错。本人独立完成从需求调研、方案设计、开发集成到上线运营的全流程。\\
+%
+%\begin{itemize}
+%    \item \textbf{需求：用户调研，抽象模型}。与真实用户交流获取需求，梳理业务流程与细节，抽象出用户、商品、销售、工人等业务模型，评估可行性与收益。
+%    \item \textbf{集成：打通线下设备}。后台网站(Java+React)承载核心管理；微信小程序对接蓝牙热敏打印机厂商SDK，为商品生成二维码并支持扫码操作商品。
+%    \item \textbf{交付：上线运营，持续迭代}。腾讯云部署并完成域名认证与备案；编写用户手册、现场指导使用，按用户反馈持续升级。
+%\end{itemize}
+%\end{onehalfspacing}
 
 %\datedsubsection{\textbf{美团医药用户营销体系建设}}{核心开发者}
 %\begin{onehalfspacing}
