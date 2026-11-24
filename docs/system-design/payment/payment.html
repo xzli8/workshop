@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Payment System（支付系统）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#EEF2F6;
+  --text:#1B2430; --muted:#5B6673; --border:#D8DEE6; --border-strong:#B9C2CE;
+  --accent:#0F6E7A; --accent-soft:#DCEFF1; --amber:#A8691A; --amber-soft:#F7ECD9;
+  --code-bg:#F0F3F7; --code-text:#1E2A36;
+  --shadow: 0 1px 2px rgba(20,30,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+    --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+    --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+    --code-bg:#161C24; --code-text:#DCE3EB;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+  --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+  --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+  --code-bg:#161C24; --code-text:#DCE3EB;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif; text-wrap:balance; line-height:1.3; margin:0}
+h1{font-size:2.1rem; font-weight:700; letter-spacing:.01em}
+h2{font-size:1.5rem; font-weight:700; padding-top:.4rem}
+h3{font-size:1.12rem; font-weight:600; color:var(--text)}
+h4{font-family:"Noto Sans SC",system-ui,sans-serif; font-size:.95rem; font-weight:700; color:var(--muted); letter-spacing:.02em}
+p{margin:0}
+ul,ol{margin:0; padding-left:1.4em}
+li{margin:.15em 0}
+li::marker{color:var(--muted)}
+strong{font-weight:700}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-size:.86em; background:var(--code-bg); color:var(--code-text); padding:.1em .4em; border-radius:4px}
+pre{
+  margin:0; background:var(--code-bg); color:var(--code-text);
+  border:1px solid var(--border); border-radius:6px;
+  padding:.9rem 1.1rem; font-size:.8rem; line-height:1.55;
+  overflow-x:auto; white-space:pre; tab-size:4;
+}
+pre code{background:none; padding:0; font-size:inherit}
+
+.eyebrow{font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500}
+.page{max-width:1360px; margin:0 auto; padding:0 1.25rem 4rem}
+
+header.top{padding:2.6rem 0 1.8rem; border-bottom:1px solid var(--border)}
+header.top .lead{max-width:66ch; color:var(--muted); margin-top:.9rem; font-size:1rem}
+.threads{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.6rem}
+.thread{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem 1.1rem; box-shadow:var(--shadow)}
+.thread .num{font-family:"JetBrains Mono",monospace; font-size:.75rem; color:var(--accent); letter-spacing:.08em}
+.thread h3{margin-top:.25rem; font-size:1.05rem}
+.thread p{margin-top:.5rem; font-size:.88rem; color:var(--muted); line-height:1.65}
+.thread a{display:inline-block; margin-top:.6rem; font-size:.85rem}
+
+.layout{display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; margin-top:1.5rem}
+main{min-width:0}
+section.part{padding:2.2rem 0 1rem}
+section.part + section.part{border-top:1px solid var(--border)}
+.part-head{display:flex; align-items:baseline; gap:.9rem; margin-bottom:.4rem}
+.part-head .num{font-family:"JetBrains Mono",monospace; color:var(--accent); font-size:.85rem; letter-spacing:.08em}
+.mainline{
+  margin:.9rem 0 1.4rem; padding:.85rem 1.1rem; background:var(--accent-soft);
+  border-radius:6px; font-size:.92rem; line-height:1.7;
+}
+.mainline b{color:var(--accent)}
+.block{display:grid; gap:.8rem; margin-top:1.6rem}
+.block > h3{padding-bottom:.3rem; border-bottom:1px dashed var(--border)}
+.prose{max-width:none}
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem}
+
+.tbl{overflow-x:auto; border:1px solid var(--border); border-radius:6px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.55; min-width:560px}
+th,td{padding:.55rem .75rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--border)}
+th{font-weight:700; color:var(--muted); font-size:.78rem; letter-spacing:.04em; background:var(--surface-2); white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:500; white-space:nowrap}
+table.wl td{white-space:normal; font-weight:400}
+td ul.pts{margin:0; padding-left:1.1em; white-space:normal}
+td ul.pts li{margin:.1em 0}
+table.wl td[rowspan]{font-weight:500}
+table.wl td[rowspan] b{display:block; font-size:1rem}
+.tbl.wide table{min-width:760px}
+.num-col{font-variant-numeric:tabular-nums}
+
+.aside{border:1px dashed var(--border-strong); border-radius:8px; padding:.8rem 1rem; background:var(--surface-2); color:var(--muted); font-size:.9rem; display:grid; gap:.5rem}
+.aside-title{font-weight:700; color:var(--text); font-size:.85rem; letter-spacing:.03em}
+.aside pre{margin:0}
+.aside-sub{font-weight:700; color:var(--text); font-size:.85rem; margin-top:.3rem}
+.aside ul{margin:0; padding-left:1.2em}
+.note{font-size:.88rem; color:var(--muted); padding-left:.9rem; border-left:2px solid var(--border-strong)}
+
+footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--border); color:var(--muted); font-size:.8rem}
+.back{font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top" id="top">
+  <h1>Payment System（支付系统）</h1>
+</header>
+<div class="layout">
+<main>
+<div class="aside" style="margin-top:1.6rem">
+<div class="aside-title">要点</div>
+<div class="aside-sub">题目本质</div>
+<ul>
+<li>平台自己的支付服务，对接第三方支付渠道；量不大（高峰约 100 笔/秒），难点是钱不能错</li>
+<li>对渠道的每次调用有三种结果：成功、失败、未知</li>
+</ul>
+<div class="aside-sub">最容易被追问的三点</div>
+<ul>
+<li>超时不等于失败：未知要靠幂等重试或查询来收敛</li>
+<li>不追求&quot;恰好一次&quot;的调用，追求&quot;恰好一次&quot;的效果：至少一次投递加幂等</li>
+<li>回调不可靠，所以要有主动查询；主动查询也可能漏，所以要有对账</li>
+</ul>
+</div>
+<section class="part" id="problem">
+<div class="part-head"><span class="num">1</span><h2>题目与范围</h2></div>
+<div class="block"><h3>题目</h3><ul class="prose">
+<li>业务方（订单服务）发起收款，支付服务对接第三方渠道（PSP，Payment Service Provider，支付服务提供商），记录结果并通知业务方</li>
+<li>支持退款，留下可核对的账务记录</li>
+</ul></div>
+<div class="block"><h3>功能需求</h3><ul class="prose">
+<li>发起支付</li>
+<li>接收渠道结果，更新状态，通知业务方</li>
+<li>退款</li>
+<li>查询支付状态</li>
+</ul></div>
+<div class="block"><h3>范围外</h3><ul class="prose">
+<li>风控</li>
+<li>给酒店打款</li>
+<li>多币种换汇</li>
+<li>自己保存卡信息</li>
+</ul></div>
+</section>
+<section class="part" id="nfr">
+<div class="part-head"><span class="num">2</span><h2>非功能需求</h2></div>
+<div class="block"><h3>顺序：CAP、延迟、规模、本题特有</h3><ul class="prose">
+<li><b>CAP</b>（Consistency, Availability, Partition tolerance，一致性、可用性、分区容错）<ul>
+<li>一致性优先，钱不能错</li>
+</ul></li>
+<li><b>延迟</b><ul>
+<li>发起支付 1 秒内返回</li>
+<li>最终结果是异步的，秒到分钟级</li>
+</ul></li>
+<li><b>规模</b>（沿用酒店预订的数字）<ul>
+<li>约 10 笔/秒，高峰约 100 笔/秒</li>
+</ul></li>
+<li><b>本题特有</b><ul>
+<li>不重复扣款</li>
+<li>不丢结果（渠道超时、回调丢失、重复、乱序）</li>
+<li>可对账（和渠道账单逐笔一致）</li>
+<li>可审计（流水只追加，不修改）</li>
+</ul></li>
+</ul></div>
+</section>
+<section class="part" id="entities">
+<div class="part-head"><span class="num">3</span><h2>核心实体与 API</h2></div>
+<div class="block"><h3>核心实体</h3><ul class="prose">
+<li>Payment</li>
+<li>Refund</li>
+<li>LedgerEntry（账务分录）</li>
+<li>Account</li>
+</ul></div>
+<div class="block"><h3>API（与功能需求一一对应）</h3><pre><code>- pay
+POST /payments -&gt; paymentId, clientSecret
+Header: JWT | session (userId)
+Body: {
+    orderId,
+    amount,
+    currency,
+    method,
+    idempotencyKey
+}
+
+- receive result
+POST /webhooks/psp          (called by the PSP, signature verified)
+
+- refund
+POST /payments/:paymentId/refunds -&gt; refundId
+Body: {
+    amount,
+    idempotencyKey
+}
+
+- query
+GET /payments/:paymentId -&gt; status</code></pre></div>
+</section>
+<section class="part" id="hld">
+<div class="part-head"><span class="num">4</span><h2>高层设计</h2></div>
+<div class="block"><h3>组件</h3><pre><code>Booking service -&gt; Payment service -&gt; Database (Payment, status = created)
+                                   -&gt; PSP (create payment with idempotency key) -&gt; clientSecret
+Client submits card details to the PSP directly with clientSecret (card number never reaches our servers)
+PSP -webhook-&gt; Payment service: verify signature -&gt; conditional update + ledger entries (one transaction)
+Database -CDC-&gt; MQ -&gt; Booking service (confirm the booking)
+Cron: query the PSP for payments stuck in pending; daily reconciliation</code></pre></div>
+<div class="block"><h3>状态机</h3><pre><code>created -&gt; pending -&gt; succeeded | failed
+succeeded -&gt; refunded</code></pre>
+<ul class="prose">
+<li>所有状态变化都是条件更新，只能沿状态机往前走</li>
+</ul></div>
+<div class="block"><h3>pay（callback）</h3><pre><code>BEGIN;
+UPDATE payment SET status = succeeded
+WHERE id = paymentId AND status = pending;
+(0 rows updated -&gt; duplicate callback, ignore)
+INSERT INTO ledger_entry ... (debit);
+INSERT INTO ledger_entry ... (credit);
+COMMIT;</code></pre></div>
+</section>
+<section class="part" id="deepdive">
+<div class="part-head"><span class="num">5</span><h2>深入（与非功能需求对应）</h2></div>
+<div class="block"><h3>1. 怎么不重复扣款（特有：不重复扣款）</h3><ul class="prose">
+<li>业务方按订单生成 <code>idempotencyKey</code>，<code>UNIQUE</code> 约束，重复提交返回同一个 paymentId</li>
+<li>调渠道时带同一个幂等键，渠道保证同一个键只扣一次</li>
+<li>回调用条件更新 <code>pending → succeeded</code>，更新 0 行就是重复回调，忽略</li>
+</ul></div>
+<div class="block"><h3>2. 调渠道超时，不知道扣没扣（特有：不丢结果）</h3><ul class="prose">
+<li>状态是&quot;未知&quot;，既不能当失败，也不能换一个键重扣</li>
+<li>用同一个幂等键重试，或者调渠道的查询接口确认</li>
+</ul></div>
+<div class="block"><h3>3. 回调丢了怎么办（特有：不丢结果）</h3><ul class="prose">
+<li>渠道会重试回调</li>
+<li>自己再加兜底：cron 扫长时间 pending 的支付，主动向渠道查询结果</li>
+<li>回调先把原始事件落库再处理，尽快返回成功</li>
+</ul></div>
+<div class="block"><h3>4. 支付成功怎么可靠地告诉订单服务（CAP：一致性）</h3><ul class="prose">
+<li>状态更新后靠 CDC（Change Data Capture，变更数据捕获）发事件到 MQ（Message Queue，消息队列），订单服务幂等消费</li>
+<li>订单已过期但支付成功，就退款（酒店预订、秒杀里&quot;更新 0 行就退款&quot;那条的另一端）</li>
+</ul></div>
+<div class="block"><h3>5. 账怎么记（特有：可审计）</h3><ul class="prose">
+<li>复式记账：每笔交易写两条分录，一借一贷，金额相等</li>
+<li>分录只追加不修改，改错靠写一笔反向分录</li>
+<li>余额由分录推导</li>
+<li>金额用最小货币单位的整数存</li>
+</ul></div>
+<div class="block"><h3>6. 怎么发现错账（特有：可对账）</h3><ul class="prose">
+<li>每日对账：拉渠道的结算文件，按渠道流水号和本地 Payment 逐笔比对</li>
+<li>三类差异进差错队列处理：本地有渠道无、渠道有本地无、金额不符</li>
+<li>这是最后一道防线</li>
+</ul></div>
+<div class="block"><h3>7. 退款</h3><ul class="prose">
+<li>单独的 Refund 实体，自己的幂等键</li>
+<li>条件更新保证累计退款不超过原金额</li>
+<li>结果同样是异步的，处理方式和支付相同</li>
+</ul></div>
+<div class="block"><h3>8. 卡信息安全</h3><ul class="prose">
+<li>不存卡号，由渠道把卡号换成 token</li>
+<li>回调验签</li>
+<li>这样可以把合规范围（PCI DSS，Payment Card Industry Data Security Standard，支付卡行业数据安全标准）降到最小</li>
+</ul></div>
+</section>
+<section class="part" id="links">
+<div class="part-head"><span class="num">6</span><h2>和其他题的联系</h2></div>
+<div class="block"><ul class="prose">
+<li>条件更新、更新 0 行再读状态：同秒杀、酒店预订的 pay 回调</li>
+<li>CDC 发事件、消费者幂等、cron 兜底：同通知系统</li>
+<li>支付成功但订单已过期就退款：酒店预订和秒杀里都出现过，这里是它的另一端</li>
+</ul></div>
+</section>
+<footer>相关：<a href="../hotelbooking/hotelbooking.html">Hotel Booking</a>、<a href="../flashsale/flashsale.html">Flash Sale</a>、<a href="../notification/notification.html">Notification System</a>。渠道的幂等键、回调重试、查询接口等行为凭记忆，未查证；规模沿用酒店预订的假设。本题没有 excalidraw 图，各条深入点未逐条展开讨论。</footer>
+</main>
+</div>
+</div>
+</body>
+</html>

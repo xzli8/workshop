@@ -1051,7 +1051,7 @@ Kafka（按 ad_id 分区，热广告加盐 ad_id:0..N，retention 7 天）
           </ul>
         </li>
         <li><b>Gopuff 下单扣库存</b>：反例，跨库分布式锁崩在中间、重叠库存死锁，换成单库 SERIALIZABLE 事务。能用单库事务就不用分布式锁。</li>
-        <li><b>Shopify 抢购库存</b>：一件商品拆 1000 行，<code>SELECT ... FOR UPDATE SKIP LOCKED</code> 随便锁几行，降到 RC 避 Gap 锁，补货单独一把锁，所有路径固定加锁顺序防死锁（完整的秒杀方案见 <a href="flash-sale.html">Flash Sale</a>）。</li>
+        <li><b>Shopify 抢购库存</b>：一件商品拆 1000 行，<code>SELECT ... FOR UPDATE SKIP LOCKED</code> 随便锁几行，降到 RC 避 Gap 锁，补货单独一把锁，所有路径固定加锁顺序防死锁（完整的秒杀方案见 <a href="flashsale/flashsale.html">Flash Sale</a>）。</li>
         <li><b>无锁</b>：Rate Limiter、Tinder、Bitly、WhatsApp 用一条原子命令代替锁，Lua 把 read-modify-write 做成一步、Redis INCR 单线程、DynamoDB 条件表达式。</li>
       </ul>
     </div>
@@ -1154,7 +1154,7 @@ Kafka（按 ad_id 分区，热广告加盐 ad_id:0..N，retention 7 天）
       <tr><td>News Feed</td><td><a href="#s3-5">异步处理案例</a></td><td>SQS 写扩散是独立任务，大 V 改 fan-out on read</td></tr>
       <tr><td>Web Crawler</td><td><a href="#s3-5">异步处理案例</a>、<a href="#s1-5">并发控制案例</a></td><td>选 SQS 不选 Kafka，退避和死信内建，抓取和解析拆两个队列，域名礼貌间隔用 Redis SET NX</td></tr>
       <tr><td>Gopuff</td><td><a href="#s0-1">数据模型</a>、<a href="#s1-5">并发控制案例</a></td><td>跨库分布式锁是反例，单库 SERIALIZABLE 事务</td></tr>
-      <tr><td><a href="flash-sale.html">Shopify</a></td><td><a href="#s1s-1">热点读写</a>、<a href="#s1-5">并发控制案例</a></td><td>库存拆千行，SKIP LOCKED 随便锁几行，降 RC 避 Gap 锁，固定加锁顺序</td></tr>
+      <tr><td><a href="flashsale/flashsale.html">Shopify</a></td><td><a href="#s1s-1">热点读写</a>、<a href="#s1-5">并发控制案例</a></td><td>库存拆千行，SKIP LOCKED 随便锁几行，降 RC 避 Gap 锁，固定加锁顺序</td></tr>
       <tr><td>Post Search</td><td><a href="#s1s-1">热点读写</a>、<a href="#s3-0">同步与异步</a></td><td>Kafka 扇出到索引，点赞攒 30 秒再写</td></tr>
       <tr><td>Bitly</td><td><a href="#s0-1">数据模型</a>、<a href="#s1-5">并发控制案例</a></td><td>短码映射放关系库，Redis INCR 发号，跳转同步路径不进队列</td></tr>
       <tr><td>Rate Limiter / Tinder</td><td><a href="#s1-5">并发控制案例</a></td><td>Lua 把 read-modify-write 做成一步，一条原子命令代替锁</td></tr>

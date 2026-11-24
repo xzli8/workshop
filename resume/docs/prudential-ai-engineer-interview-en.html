@@ -73,31 +73,32 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
 <nav class="toc" aria-label="Contents">
   <div class="kicker">Contents</div>
   <a href="#jd">1. What the JD wants</a>
-  <a href="#intro">2. Self-introduction and motivation</a>
+  <a href="#intro">2. Opening and closing</a>
   <a class="sub" href="#intro-1">2.1 Self-introduction</a>
   <a class="sub" href="#why-leave">2.2 Why leave Bnto</a>
   <a class="sub" href="#why-pru">2.3 Why Prudential</a>
+  <a class="sub" href="#ask">2.4 Questions to ask</a>
   <a href="#maya">3. Maya</a>
   <a class="sub" href="#maya-star">3.1 STAR</a>
   <a class="sub" href="#maya-hl">3.2 Highlights</a>
   <a class="sub" href="#maya-arch">3.3 Architecture</a>
-  <a class="sub" href="#maya-hitl">3.4 Human-in-the-loop</a>
-  <a class="sub" href="#maya-eval">3.5 Evaluation</a>
-  <a class="sub" href="#maya-rag">3.6 RAG</a>
-  <a class="sub" href="#maya-cost">3.7 Cost and latency</a>
-  <a class="sub" href="#maya-mcp">3.8 MCP</a>
-  <a class="sub" href="#maya-impact">3.9 Measuring business impact</a>
+  <a class="sub" href="#maya-code">3.4 The model decides, code executes</a>
+  <a class="sub" href="#maya-hitl">3.5 Human-in-the-loop</a>
+  <a class="sub" href="#maya-ctx">3.6 Context</a>
+  <a class="sub" href="#maya-rag">3.7 Grounded RAG</a>
+  <a class="sub" href="#maya-cost">3.8 Cost and latency</a>
+  <a class="sub" href="#maya-eval">3.9 Evaluation</a>
+  <a class="sub" href="#maya-guardrail">3.10 Guardrails</a>
+  <a class="sub" href="#maya-impact">3.11 Business impact</a>
+  <a class="sub" href="#maya-mcp">3.12 MCP</a>
   <a href="#v360">4. Vendor360</a>
   <a class="sub" href="#v360-star">4.1 STAR</a>
   <a class="sub" href="#v360-hl">4.2 Highlights</a>
-  <a class="sub" href="#v360-text">4.3 Converting sources to text</a>
-  <a class="sub" href="#v360-trust">4.4 Trustworthy outputs</a>
-  <a class="sub" href="#v360-silent">4.5 Problems and fixes</a>
-  <a href="#gaps">5. Other JD topics</a>
-  <a class="sub" href="#g-guard">5.1 Guardrails and security</a>
-  <a class="sub" href="#g-eval">5.2 Testing hallucination and safety</a>
-  <a class="sub" href="#g-gov">5.3 Governance and audit</a>
-  <a href="#ask">6. Questions to ask</a>
+  <a class="sub" href="#v360-onboard">4.3 Onboarding by configuration</a>
+  <a class="sub" href="#v360-gate">4.4 Code gates the store</a>
+  <a class="sub" href="#v360-trace">4.5 Facts vs inferences</a>
+  <a class="sub" href="#v360-slot">4.6 Code picks the value</a>
+  <a class="sub" href="#v360-orch">4.7 Event-driven orchestration</a>
 </nav>
 
 <main>
@@ -107,47 +108,63 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
 <!-- ============ 1 ============ -->
 <h2 id="jd">1. What the JD wants</h2>
 <ul>
-  <li>Build RAG, LLM apps, agents and co-pilots from prototype to production</li>
+  <li>Build RAG (Retrieval-Augmented Generation), LLM (Large Language Model) apps, agents and co-pilots from prototype to production</li>
   <li>Guardrails and evaluation harnesses that make them safe in a regulated (/ˈreɡjəleɪtɪd/) insurer (/ɪnˈʃʊrər/)</li>
-  <li>Keywords to echo: LangChain / LangGraph / MCP, guardrails, hallucination (/həˌluːsɪˈneɪʃən/), prompt injection, data leakage, human-in-the-loop, LLMOps, cost control, governance evidence, reusable components</li>
-  <li>Nice to have: Azure, fine-tuning, classic ML, insurance / financial services</li>
+  <li>Keywords to echo: LangChain / LangGraph / MCP (Model Context Protocol), guardrails, hallucination (/həˌluːsɪˈneɪʃən/), prompt injection, data leakage, human-in-the-loop, LLMOps (LLM Operations), cost control, governance evidence, reusable components</li>
+  <li>Nice to have: Azure, fine-tuning, classic ML (Machine Learning), insurance / financial services</li>
 </ul>
 
 <!-- ============ 2 ============ -->
-<h2 id="intro">2. Self-introduction and motivation</h2>
+<h2 id="intro">2. Opening and closing</h2>
 <h3 id="intro-1">2.1 Self-introduction <span class="time">about 1.5 minutes</span></h3>
 <div class="qa">
   <div class="q">Tell me about yourself.</div>
   <p>Hi Shemeek (/ʃəˈmiːk/), thanks for taking the time. I'm Xingzhong Li, you can call me Xingzhong. I got my bachelor's degree from Chang'an University and then my master's degree from USTC (University of Science and Technology of China). I'm a backend engineer with over six years of experience at Meituan, Amazon and now Bnto, and my recent work has focused on building LLM-based AI agents in production.</p>
   <p>At Bnto, a US rental and resale platform for fashion brands — clothing, shoes, bags and accessories — I built Maya, an AI shopping assistant, from zero to one on LangGraph. I was the sole owner, and the focus was making it reliable: human approval for high-risk actions, hybrid RAG, and an evaluation suite (/swiːt/) of about 800 cases with a 98% pass rate.</p>
   <p>Before that, at Amazon, I was a core developer on Vendor360 (/ˈvendər/ three-sixty), an agent-driven system that turns noisy data from dozens of sources into traceable vendor memory, served to business teams through APIs and to other AI agents through MCP. It cut vendor review preparation from about a week to half a day, and rolled out from Japan to North America and Europe.</p>
-  <p>Before Amazon, I spent almost four years at Meituan on high-traffic healthcare e-commerce, including leading a five-person rebuild of the user API layer, which served about 5k QPS at peak.</p>
+  <p>Before Amazon, I spent almost four years at Meituan on high-traffic healthcare e-commerce, including leading a five-person rebuild of the user API layer, which served about 5k QPS (Queries Per Second) at peak.</p>
   <p>What connects all of this is one thing: making probabilistic (/ˌprɑːbəbəˈlɪstɪk/) components like LLMs reliable inside deterministic (/dɪˌtɜːrmɪˈnɪstɪk/), observable and evaluable systems. That's why this role interests me — guardrails, evaluation and governance in a regulated (/ˈreɡjəleɪtɪd/) insurer (/ɪnˈʃʊrər/) are exactly that problem. I'm happy to go deeper into any of these.</p>
 </div>
 
 <h3 id="why-leave">2.2 Why leave Bnto</h3>
 <div class="qa">
   <div class="q">Why are you leaving Bnto after six months?</div>
-  <p>"I built Maya and the recommendation platform from zero to production, and both are live and stable. Bnto is a small startup, so there's one product and a small user base. I want to do this work at larger scale, in an environment where reliability and governance matter even more — and where what I build gets reused across many teams instead of one."</p>
+  <p>I've delivered what I joined Bnto to build, and now I want to do the same work at a larger scale, in a global team, for the long term. Four points:</p>
+  <ul>
+    <li><strong>The work is done.</strong> Maya went from zero to production; it's live, stable, and runs without me.</li>
+    <li><strong>I want larger scale.</strong> A startup has one product. At Prudential, what I build can be reused across many teams and markets.</li>
+    <li><strong>I want a longer roadmap.</strong> A startup has to change direction often to follow the market, which makes sense. Now I want to build a platform and keep improving it over years.</li>
+    <li><strong>I want a global team.</strong> I'd like to work with people from different countries and backgrounds, and grow my communication in an international setting.</li>
+  </ul>
 </div>
 
 <h3 id="why-pru">2.3 Why Prudential</h3>
 <div class="qa">
   <div class="q">Why Prudential, and why a regulated industry?</div>
-  <p>"My strength is making probabilistic (/ˌprɑːbəbəˈlɪstɪk/) components like LLMs reliable inside deterministic (/dɪˌtɜːrmɪˈnɪstɪk/), observable and evaluable systems. In a regulated (/ˈreɡjəleɪtɪd/) insurer (/ɪnˈʃʊrər/) that's not optional — it's the job. And a CoE that builds reusable guardrails and evaluation for many business units is where that skill has the most leverage."</p>
+  <p>What this role needs is what I've been doing: making LLMs reliable in production. Three points:</p>
+  <ul>
+    <li><strong>The CoE (Center of Excellence) model fits me.</strong> The team builds reusable guardrails and evaluation for many business units. In Maya and Vendor360 I built exactly these: eval suites, code-enforced guardrails and traceable outputs.</li>
+    <li><strong>Reliability is the job here.</strong> In a regulated (/ˈreɡjəleɪtɪd/) insurer (/ɪnˈʃʊrər/), a wrong answer has real cost, so audit and traceability are requirements, not extras.</li>
+    <li><strong>More leverage.</strong> One guardrail or eval framework I build here protects many products, not just one.</li>
+  </ul>
 </div>
+
+<h3 id="ask">2.4 Questions to ask the interviewer</h3>
+<ul>
+  <li>"What's the business scope of the team, and what are the main challenges right now?"</li>
+</ul>
 
 <!-- ============ 3 Maya ============ -->
 <h2 id="maya">3. Maya — AI shopping assistant</h2>
 
 <h3 id="maya-star">3.1 STAR <span class="time">about 2–3 minutes</span></h3>
 <div class="qa">
-  <div class="q">Tell me about a GenAI / agent project you've delivered to production.</div>
+  <div class="q">Tell me about a GenAI (Generative AI) / agent project you've delivered to production.</div>
   <div class="star">
     <div class="k">Situation</div>
     <div>
-      <p>Bnto is a US rental and resale platform for fashion brands — clothing, shoes, bags and accessories. Customers kept asking three kinds of questions. The first kind is finding items and outfits. The second kind is checking their subscription and orders. And the final kind is about platform policies. There was no AI assistant to handle them.</p>
-      <p>All of these questions come from customers in natural language, and an LLM is a component whose input and output are natural language, so it's naturally good at this problem. But an LLM also has defects: it's probabilistic (/ˌprɑːbəbəˈlɪstɪk/), so the same input can give different outputs; it's stateless, so it remembers nothing between calls; and it's slow and expensive. So we needed to take advantage of what the LLM is good at, and also contain its defects.</p>
+      <p>Bnto is a US rental and resale platform for fashion brands — clothing, shoes, bags and accessories. Customers kept asking three kinds of questions. The first kind is finding items and outfits (Fashion Domain). The second kind is checking their subscription and orders (Account Domain). And the final kind is about platform policies (FAQ Domain). There was no AI assistant to handle them.</p>
+      <p>All of these questions come from customers in natural language, and an LLM is a component whose input and output are natural language, so it's naturally good at this problem. But an LLM also has defects: it's probabilistic (/ˌprɑːbəbəˈlɪstɪk/), so the same input can give different outputs; it's stateless, so it remembers nothing between calls; it can make things up, which we call hallucination (/həˌluːsɪˈneɪʃn/); and it's slow and expensive. So we needed to take advantage of what the LLM is good at, and also contain its defects.</p>
     </div>
     <div class="k">Task</div>
     <div><p>I was the sole owner: design and build an AI shopping assistant from scratch and get it to production in three months. This assistant touches user accounts, so it had to be reliable, safe and measurable, not just a demo.</p></div>
@@ -167,11 +184,11 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
       </ul>
       <p>Key designs:</p>
       <ul>
-        <li><strong>The model makes decisions, code owns the workflow.</strong> The model only produces structured decisions — the intent, which sub-agent or tool to call, the search criteria — and every output is validated against a schema. Routing, loops and terminal states belong to code: every turn must end in a typed terminal state, a text answer or a set of buttons, and if the model exits abnormally, code falls back.</li>
-        <li><strong>Tools: the model chooses, code constrains.</strong> Search criteria are normalized to our vocabulary and validated; if a search returns nothing, the result goes back to the model to relax the criteria. User identity is injected by code and never visible to the model.</li>
-        <li><strong>Human approval for high-risk actions.</strong> Execution pauses with a LangGraph interrupt, state is saved in Postgres, and after approval exactly the frozen call resumes, with ownership and pending-state checks.</li>
-        <li><strong>Context rebuilt by code every turn.</strong> The conversation window is cut by a token budget; older turns are incrementally summarized and recalled with hybrid search when relevant.</li>
-        <li><strong>Grounded RAG.</strong> Hybrid vector and keyword retrieval with rank fusion, an LLM reranker, and citations restricted to passage IDs we actually gave the model.</li>
+        <li><strong>The model decides, code executes.</strong> The model only decides which sub-agent or tool to call and with what arguments, and its output is checked against a schema. Code does the rest: it runs the loop, injects the user identity (never visible to the model), handles timeouts and retries, turns failures into a short message back to the model, and makes sure every turn ends in a typed terminal state (a text answer or a set of buttons). I think this is one of the most effective guardrails for keeping a system with LLM components reliable.</li>
+        <li><strong>Human-in-the-loop for high-risk actions.</strong> In some high-risk cases, such as pausing a subscription, we don't just let the LLM do it right away. A human's approval is needed, so we use a checkpointer pattern: execution pauses with a LangGraph interrupt, state is saved in Postgres, and after approval exactly the frozen call resumes, with ownership and pending-state checks. This is another effective guardrail: the model can propose a risky action, but only a human can approve it.</li>
+        <li><strong>Context rebuilt by code every turn.</strong> Every turn, code builds the context from five parts, in this order: the system prompt, the session summary, recalled history, the recent window, and the current message. The recent window is cut by a token budget; older turns are incrementally summarized into the session summary, and the ones relevant to this turn are recalled with hybrid search. This is a trade-off between cost and latency on one side and accuracy on the other. And longer isn't always better: a context that's too long makes the model miss details buried in the middle and get facts wrong.</li>
+        <li><strong>Grounded RAG.</strong> To keep answers grounded and prevent hallucination: hybrid vector and keyword retrieval with RRF (Reciprocal (/rɪˈsɪprəkl/) Rank Fusion), an LLM reranker, and citations restricted to passage IDs we actually gave the model. If nothing relevant is found, Maya says it doesn't know.</li>
+        <li><strong>Cost and latency under control.</strong> Static content goes first in the prompt, so prefix caching hits about 85% of the time; a stronger model handles the main conversation and a cheaper one handles simple tasks; fixed flows run in code instead of the model; and sub-agents run in parallel, with progress streamed over SSE (Server-Sent Events), so the user sees something quickly.</li>
       </ul>
     </div>
     <div class="k">Result</div>
@@ -209,26 +226,6 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
 </div>
 
 <div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>Why LangGraph?</div>
-  <p>I needed three things that LangGraph gives out of the box:</p>
-  <ul>
-    <li><strong>An explicit state graph.</strong> Control flow lives in code, and I can still write deterministic (/dɪˌtɜːrmɪˈnɪstɪk/) nodes in plain Python.</li>
-    <li><strong>A durable checkpointer.</strong> State is saved in Postgres, so a conversation can pause and resume.</li>
-    <li><strong>Interrupt and resume.</strong> That's what human approval is built on.</li>
-  </ul>
-  <p>A prebuilt agent hides the loop too much for production control.</p>
-</div>
-
-<div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>When do you use a fixed chain, and when ReAct?</div>
-  <p>It depends on whether the steps can be fixed in advance:</p>
-  <ul>
-    <li><strong>Workflow, when the steps are fixed and known in advance.</strong> FAQ is a fixed retrieve → rerank → answer chain.</li>
-    <li><strong>ReAct, when the next step depends on the previous result.</strong> The main agent, Fashion and Account all run as ReAct loops. For example, a customer asks "Find me something like the dress in my box." The main agent first calls the Account agent to see what's in the box — a black silk slip dress from Reformation. Only then does it know what to search for, so it calls the Fashion agent with that brand, color and style. The second call depends on the result of the first, so the path can't be fixed in advance.</li>
-  </ul>
-</div>
-
-<div class="qa">
   <div class="q"><span class="tag">Follow-up</span>Why a manager pattern and not handoff?</div>
   <p>These are the two common ways to coordinate multiple agents:</p>
   <ul>
@@ -249,6 +246,16 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
 </div>
 
 <div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>When do you use a workflow, and when an agent?</div>
+  <p>The difference is who decides the next step: in a workflow, code decides; in an agent, the LLM decides. Three points:</p>
+  <ul>
+    <li><strong>Workflow: code decides the path, and the LLM only works inside fixed steps.</strong> Common patterns are prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. In Maya, FAQ is prompt chaining: a fixed retrieve → rerank → answer chain.</li>
+    <li><strong>Agent: the LLM decides the next step in a loop, based on tool results.</strong> Common patterns are ReAct (Reasoning and Acting), Plan-and-Execute and Reflection. In Maya, the main agent, Fashion and Account are ReAct. For example, "Find me something like the dress in my box": the main agent first asks the Account agent what's in the box (a black silk slip dress from Reformation), and only then knows what to search for, so it calls the Fashion agent with that brand, color and style.</li>
+    <li><strong>How to choose: start with the simplest.</strong> If the steps can be written down in advance, use a workflow; it's cheaper and more stable. Use an agent only when the next step depends on the previous result, and put a round limit on it.</li>
+  </ul>
+</div>
+
+<div class="qa">
   <div class="q"><span class="tag">Follow-up</span>How many tools caused the wrong-tool problem? Which model were you using? Wouldn't a stronger model handle more tools?</div>
   <p>It was about overlap, not the number, and splitting was cheaper than a bigger model:</p>
   <ul>
@@ -259,10 +266,33 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   </ul>
 </div>
 
-<h3 id="maya-hitl">3.4 Human-in-the-loop</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>Why LangGraph?</div>
+  <p>I needed three things that LangGraph gives out of the box:</p>
+  <ul>
+    <li><strong>An explicit state graph.</strong> Control flow lives in code, and I can still write deterministic (/dɪˌtɜːrmɪˈnɪstɪk/) nodes in plain Python.</li>
+    <li><strong>A durable checkpointer.</strong> State is saved in Postgres, so a conversation can pause and resume.</li>
+    <li><strong>Interrupt and resume.</strong> That's what human approval is built on.</li>
+  </ul>
+  <p>A prebuilt agent hides the loop too much for production control.</p>
+</div>
+
+<h3 id="maya-code">3.4 The model decides, code executes</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>What exactly does the model decide, and what does code control?</div>
+  <p>The model decides, code executes: the model only picks the next step, and code runs everything around it. Four points:</p>
+  <ul>
+    <li><strong>Structured, validated output.</strong> The model only returns which sub-agent or tool to call and with what arguments. Code checks that against a schema before anything runs.</li>
+    <li><strong>Identity injected by code.</strong> The user ID is added by code and is never visible to the model, so one user can't act on another user's account.</li>
+    <li><strong>Failures handled by code.</strong> Every call has a timeout. Timeouts and 5xx errors are retried with backoff, up to 3 times, only for safe-to-repeat calls. If a call still fails, code turns the error into one short message for the model, so it can try other arguments or say it couldn't find the answer instead of making one up. A round limit stops endless loops.</li>
+    <li><strong>Typed terminal state.</strong> Every turn must end with a text answer or a set of buttons. If the model exits abnormally, code falls back to a fixed reply.</li>
+  </ul>
+</div>
+
+<h3 id="maya-hitl">3.5 Human-in-the-loop</h3>
 <div class="qa">
   <div class="q"><span class="tag">Follow-up</span>How does human approval work? How do you prevent duplicate execution or privilege escalation (/ˈprɪvəlɪdʒ ˌeskəˈleɪʃən/)?</div>
-  <p>Pause before the risky action, let the user approve, then run exactly what was approved — with two safety checks:</p>
+  <p>Human-in-the-loop for high-risk actions: pause before the risky action, let the user approve, then run exactly what was approved — with two safety checks:</p>
   <ul>
     <li><strong>Pause.</strong> When the agent decides to call a high-risk tool — one that changes account state — the graph hits a LangGraph <code>interrupt</code> before execution. The exact tool call with its arguments is saved in a Postgres checkpointer, and the user sees an approval card.</li>
     <li><strong>Run the frozen call.</strong> After approval, we resume from the checkpoint and execute exactly the saved call. The model cannot change the arguments after approval.</li>
@@ -272,10 +302,48 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   <p>Result: 40 out of 40 eval cases across three repeated runs. In an insurer (/ɪnˈʃʊrər/), the same pattern fits any decision that needs human review — a claim recommendation goes to an adjuster's queue, and the frozen call becomes the audit record of exactly what was approved.</p>
 </div>
 
-<h3 id="maya-eval">3.5 Evaluation</h3>
+<h3 id="maya-ctx">3.6 Context rebuilt by code every turn</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>How do you handle conversation memory?</div>
+  <p>Context rebuilt by code every turn: keep the context short and focused, and bring back older turns only when they matter. Five points:</p>
+  <ul>
+    <li><strong>Five parts in a fixed order.</strong> The system prompt, the session summary, recalled history, the recent window, and the current message. Code assembles them; the model never manages its own history.</li>
+    <li><strong>Recent window by token budget.</strong> About 4,000 tokens, cut by whole turns, and replayed as real user and assistant messages.</li>
+    <li><strong>Incremental session summary.</strong> When the turns that fell out of the window add up to more than 1,000 tokens, one model call merges them into the existing summary. It keeps facts like size, allergies and budget, drops small talk, and stays under 150 words.</li>
+    <li><strong>Recall with hybrid search.</strong> Older turns related to the current message are found with vector and keyword search merged by RRF, and the top 3 are added. The summary keeps constraints; recall finds specific things, like "that dress we talked about".</li>
+    <li><strong>Why not just send everything.</strong> It's a trade-off: a longer context costs more and is slower. And longer isn't always better — with too much context, the model misses details buried in the middle and gets facts wrong. So we keep the context short and high-signal.</li>
+  </ul>
+  <p>Result: in a long-conversation test where an early constraint gets pushed out of the window, the window alone got 9 out of 30; with summary and recall, 30 out of 30.</p>
+</div>
+
+<h3 id="maya-rag">3.7 Grounded RAG</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>How does your RAG pipeline work?</div>
+  <p>Grounded RAG: first find the right passages, then answer only from them. Four points:</p>
+  <ul>
+    <li><strong>Hybrid retrieval.</strong> Vector and keyword search run in parallel and are merged with Reciprocal Rank Fusion. Vector search misses exact terms like plan names and numbers; keyword search catches them. Hit rate went from 134 to 147 out of 150.</li>
+    <li><strong>Rerank.</strong> Take 10 candidates, and an LLM reranker keeps the top 5.</li>
+    <li><strong>Grounded citations.</strong> The answer returns the IDs of the passages it used, and code keeps only IDs we actually gave the model, so it can't cite something it invented.</li>
+    <li><strong>Refuse when it's not there.</strong> If the knowledge base doesn't cover the question, it must say so: 56 out of 60, including 15 refusal cases.</li>
+  </ul>
+</div>
+
+<h3 id="maya-cost">3.8 Cost and latency</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>How did you get to half a cent per turn, and what drives latency?</div>
+  <p>Cost and latency under control: for cost, call the model less and cache more; for latency, run in parallel and stream:</p>
+  <ul>
+    <li><strong>Prefix caching.</strong> Static content goes first — system rules and the vocabulary — so it's a stable cacheable prefix; dynamic content goes last. Cache hit rate is about 85%.</li>
+    <li><strong>Model per task.</strong> A stronger model for the main conversation, a cheaper small model for simpler tasks like giving opinions on an image.</li>
+    <li><strong>Fewer calls.</strong> Fixed flows run in code, not through the model.</li>
+    <li><strong>Parallel and streamed.</strong> P99 is about 5.7 seconds, because each turn has at least two model calls — the manager and a sub-agent. Sub-agents run in parallel, and progress is streamed over SSE so the user sees something quickly.</li>
+  </ul>
+</div>
+
+<h3 id="maya-eval">3.9 Evaluation</h3>
 <div class="qa">
   <div class="q"><span class="tag">Follow-up</span>How did you evaluate Maya?</div>
-  <p>The core idea is eval-driven development: every change has to prove with data that it didn't make things worse, and when something fails, I need to know exactly where. Five points:</p>
+  <p>Eval-driven from day one: every change has to prove with data that it didn't make things worse, and when something fails, I need to know exactly where. Five points:</p>
   <ul>
     <li><strong>Eval first.</strong> I built it right after the skeleton. Every new capability had to pass eval before it counted as done.</li>
     <li><strong>Layered.</strong> About 800 cases in 10 datasets, across unit, chain and end-to-end, so a failure tells me which layer broke.</li>
@@ -286,31 +354,54 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   <p>Result: a 98% pass rate, and the harness is generic enough for other squads to reuse.</p>
 </div>
 
-<h3 id="maya-rag">3.6 RAG</h3>
+<h3 id="maya-guardrail">3.10 Guardrails</h3>
 <div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>How does your RAG pipeline work?</div>
-  <p>The core idea: first find the right passages, then answer only from them. Four points:</p>
+  <div class="q"><span class="tag">Follow-up</span>How do you design guardrails?</div>
   <ul>
-    <li><strong>Hybrid retrieval.</strong> Vector and keyword search run in parallel and are merged with Reciprocal Rank Fusion. Vector search misses exact terms like plan names and numbers; keyword search catches them. Hit rate went from 134 to 147 out of 150.</li>
-    <li><strong>Rerank.</strong> Take 10 candidates, and an LLM reranker keeps the top 5.</li>
-    <li><strong>Grounded citations.</strong> The answer returns the IDs of the passages it used, and code keeps only IDs we actually gave the model, so it can't cite something it invented.</li>
-    <li><strong>Refuse when it's not there.</strong> If the knowledge base doesn't cover the question, it must say so: 56 out of 60, including 15 refusal cases.</li>
+    <li><strong>Input and output.</strong> The same three checks run on what goes into the model and what comes out:
+      <ul>
+        <li><strong>Content safety.</strong> A classifier (Llama Guard 4, OpenAI Moderation) blocks harmful content. On input, denied topics (Bedrock Guardrails) also block off-topic requests.</li>
+        <li><strong>Sensitive data masking.</strong> Sensitive data, like PII (Personally Identifiable Information), card numbers and credentials, is found by NER (Named Entity Recognition) models and regex (Presidio, Bedrock Guardrails) and masked: on input before the model sees it, on output before the user and the logs see it.</li>
+        <li><strong>Input: injection detection / Output: fact check.</strong> On input, a classifier (Prompt Guard 2, Azure Prompt Shields) blocks obvious injections. On output, the answer is checked against the retrieved sources (Bedrock contextual grounding, NeMo self check facts), and ungrounded answers are blocked.</li>
+      </ul>
+      <p>Limit: some attacks slip through and false positives happen, so thresholds are tuned on our own traffic.</p>
+    </li>
+    <li><strong>Execution.</strong>
+      <ul>
+        <li><strong>Before the call.</strong>
+          <ul>
+            <li><strong>Structured output.</strong> Tool arguments are treated as untrusted input and validated against a schema before execution (with_structured_output, Pydantic).</li>
+            <li><strong>Auth check in the backend.</strong> The backend API, not the agent, re-checks permissions and data ownership on every call. Each tool gets least privilege, and the agent never has more rights than its user.</li>
+            <li><strong>Human-in-the-loop.</strong> Tools are rated by risk (reversibility, access, financial impact), and high-risk calls pause for human approval (LangGraph interrupt, LangChain HumanInTheLoopMiddleware). The approval is bound to that exact call and its arguments.</li>
+          </ul>
+        </li>
+        <li><strong>During the call.</strong>
+          <ul>
+            <li><strong>Sandbox.</strong> Risky tools, like code execution, run in a sandbox.</li>
+            <li><strong>Limits.</strong> Rate limits, quotas and a kill switch cap the damage from runaway loops.</li>
+          </ul>
+        </li>
+        <li><strong>After the call.</strong>
+          <ul>
+            <li><strong>Audit logs.</strong> Every tool call is logged with its full arguments.</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
   </ul>
 </div>
 
-<h3 id="maya-cost">3.7 Cost and latency</h3>
+<h3 id="maya-impact">3.11 Business impact</h3>
 <div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>How did you get to half a cent per turn, and what drives latency?</div>
-  <p>For cost, call the model less and cache more; for latency, run in parallel and stream:</p>
-  <ul>
-    <li><strong>Prefix caching.</strong> Static content goes first — system rules and the vocabulary — so it's a stable cacheable prefix; dynamic content goes last. Cache hit rate is about 85%.</li>
-    <li><strong>Model per task.</strong> A stronger model for the main conversation, a cheaper small model for simpler tasks like giving opinions on an image.</li>
-    <li><strong>Fewer calls.</strong> Fixed flows run in code, not through the model.</li>
-    <li><strong>Parallel and streamed.</strong> P99 is about 5.7 seconds, because each turn has at least two model calls — the manager and a sub-agent. Sub-agents run in parallel, and progress is streamed over SSE so the user sees something quickly.</li>
-  </ul>
+  <div class="q"><span class="tag">Follow-up</span>How did you measure the 30% ticket reduction?</div>
+  <p>We compared the monthly ticket volume in those three categories — subscriptions, orders and policies — before and after launch.</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>How did you set up the A/B test?</div>
+  <p>We split users 50/50 by user ID. The control group didn't see the Maya entry. We ran it for two weeks and compared the add-to-box rate between the two groups.</p>
 </div>
 
-<h3 id="maya-mcp">3.8 MCP</h3>
+<h3 id="maya-mcp">3.12 MCP <span class="time">not in the STAR — only if asked about MCP</span></h3>
 <div class="qa">
   <div class="q"><span class="tag">Follow-up</span>How did you use MCP, and how do you handle identity and access control?</div>
   <p>The same tools, opened to external agents — the model picks the tool, never whose data it touches:</p>
@@ -319,16 +410,6 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
     <li><strong>Identity on the server.</strong> Identity is never a tool parameter. It comes from local config over stdio, and from the access token over remote Streamable HTTP. The tool signatures don't change.</li>
     <li><strong>Confirm high-risk actions.</strong> Through MCP elicitation, the server asks the user through the host before executing.</li>
   </ul>
-</div>
-
-<h3 id="maya-impact">3.9 Measuring business impact</h3>
-<div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>How did you measure the 30% ticket reduction?</div>
-  <p>We compared the monthly ticket volume in those three categories — subscriptions, orders and policies — before and after launch.</p>
-</div>
-<div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>How did you set up the A/B test?</div>
-  <p>We split users 50/50 by user ID. The control group didn't see the Maya entry. We ran it for two weeks and compared the add-to-box rate between the two groups.</p>
 </div>
 
 <!-- ============ 4 Vendor360 ============ -->
@@ -341,17 +422,18 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
     <div class="k">Situation</div>
     <div>
       <p>At Amazon Retail, account teams prepare business reviews with vendors. The information they need is scattered across dozens of sources — Salesforce, internal data tables, SharePoint, meeting notes, external websites — and the Japan business alone requested about 80 sources. A lot of it is noisy: meeting summaries with made-up content, old action items, documents that disagree with each other. Preparing for one vendor took about a week.</p>
-      <p>These sources come in many formats — tables, documents, slides, PDFs, web pages, meeting notes. Once we convert them all into text, an LLM is naturally good at reading that unstructured text and pulling out facts. But an LLM also has defects here: it hallucinates (/həˈluːsɪneɪts/), so it can invent an owner or mark an action item closed with no evidence; it can't tell which source is the most authoritative or the latest; and it's slow and expensive — one agent run takes 10 to 40 minutes. So we needed to use the LLM to read and extract, and let code decide what gets trusted, stored and served.</p>
+      <p>These sources come in many formats — tables, documents, slides, PDFs, web pages, meeting notes. Once we convert them all into text, an LLM is naturally good at reading that unstructured text and pulling out facts. But an LLM also has defects here: it hallucinates (/həˈluːsɪneɪts/), so it can invent an owner or mark an action item closed with no evidence; it can't tell which source is the most authoritative or the latest; and it's slow and expensive — one agent run takes 10 to 40 minutes. So we needed to use the LLM to read and extract, and let code decide what gets trusted, stored and served. Our slogan was "garbage in, gold out."</p>
     </div>
     <div class="k">Task</div>
-    <div><p>Vendor360 (/ˈvendər/ three-sixty)'s job was to turn all of this into trustworthy, traceable long-term memory per vendor, served to business teams through APIs and to other AI agents through MCP. I was a core developer of data ingestion, agent orchestration and storage for the Japan pilot, and supported the rollout to North America and Europe. The design had to scale from the Japan pilot to hundreds of sources and vendors worldwide.</p></div>
+    <div><p>Vendor360 (/ˈvendər/ three-sixty)'s job was to turn all of this into trustworthy, traceable long-term memory per vendor, served to business teams through APIs and to other AI agents through MCP. I was a core developer of data extraction, agent orchestration and storage for the Japan pilot, and supported the rollout to North America and Europe. The design had to scale from the Japan pilot to hundreds of sources and vendors worldwide.</p></div>
     <div class="k">Action</div>
     <div>
       <p>Key designs:</p>
       <ul>
         <li><strong>Onboard sources by configuration, not code.</strong> There are about 80 sources, and they fall into five access patterns, so we can onboard a new source with just one config entry. Every unit is deduplicated, cleaned, converted from its original format into text, bound to the right vendor, stamped with evidence, and stored as an immutable, versioned artifact. Extraction agents then read that text and pull out structured facts. Failed units are set aside with the reason, so we can fix and replay them.</li>
+        <li><strong>Models write artifacts, code gates the store.</strong> Agents never write to the database. They write structured artifacts to S3, and a single Writer validates schema, references and evidence before anything is stored, so a made-up owner or an unsupported status change gets rejected.</li>
         <li><strong>Facts separated from inferences (/ˈɪnfərənsɪz/).</strong> Facts point to source evidence, inferences (/ˈɪnfərənsɪz/) point to the facts they rest on, and records are append-only, so any vendor view can be replayed as of a point in time.</li>
-        <li><strong>Models write artifacts, code gates the store.</strong> Agents never write to the database. They write structured artifacts to S3, and a single Writer validates schema, references and evidence before anything is stored. The read path calls no model — it assembles results with deterministic (/dɪˌtɜːrmɪˈnɪstɪk/) rules.</li>
+        <li><strong>Code picks the value, not the model.</strong> Data is modeled as Vendor → Slot → Record. Each slot is a typed field with its own merge rule — authority first, latest, union with dedup, or surface the conflict — so the read path calls no model and assembles results with deterministic (/dɪˌtɜːrmɪˈnɪstɪk/) rules.</li>
         <li><strong>Event-driven orchestration for long agent runs.</strong> Agent runs are longer than Lambda's 15-minute limit, so dispatch returns immediately and the flow advances on S3 events, with a global concurrency cap of 50 and incremental re-runs only for vendors whose data changed.</li>
       </ul>
     </div>
@@ -376,7 +458,17 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   </ul>
 </div>
 
-<h3 id="v360-text">4.3 Converting sources to text</h3>
+<h3 id="v360-onboard">4.3 Onboard sources by configuration, not code</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>How did you onboard about 80 sources?</div>
+  <p>Onboard sources by configuration, not code: group sources by how we access them, and run every unit through the same pipeline. Three points:</p>
+  <ul>
+    <li><strong>Five access patterns.</strong> Internal data tables, S3, SharePoint, metrics APIs and a web crawler. Each pattern is written once, so a new source is just one config entry.</li>
+    <li><strong>One pipeline for every unit.</strong> Hash dedup → cleaning → convert to text → bind to the right vendor → stamp evidence → store as an immutable, versioned artifact.</li>
+    <li><strong>Failures are set aside, not lost.</strong> A unit that fails any step is set aside with the reason, so we can fix it and replay it.</li>
+  </ul>
+</div>
+
 <div class="qa">
   <div class="q"><span class="tag">Follow-up</span>How did you turn multimodal sources into text?</div>
   <p>Pick the tool by format, convert everything into Markdown, and keep where each piece came from. Four points:</p>
@@ -389,72 +481,61 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   <p>On Azure, the same roles are covered by Azure AI Document Intelligence and Azure Speech.</p>
 </div>
 
-<h3 id="v360-trust">4.4 Trustworthy outputs</h3>
+<h3 id="v360-gate">4.4 Models write artifacts, code gates the store</h3>
 <div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>How exactly did you keep noisy inputs from becoming untrustworthy outputs?</div>
-  <p>Models only propose; code decides what gets stored and what gets read. Three design decisions:</p>
+  <div class="q"><span class="tag">Follow-up</span>How do you stop a wrong model output from getting into the store?</div>
+  <p>Models write artifacts, code gates the store: the model can only propose, and one Writer decides what gets stored. Four points:</p>
   <ul>
-    <li><strong>Facts separated from inferences (/ˈɪnfərənsɪz/).</strong> Facts point to source evidence; inferences (/ˈɪnfərənsɪz/) point to the facts they rest on. Records are append-only, so any vendor view can be replayed as of a point in time — a full audit trail.</li>
-    <li><strong>Models write artifacts, code gates the store.</strong> Agents have no database access. They write structured results to S3, and a single Writer validates schema, references and evidence before anything is stored.</li>
-    <li><strong>The read path calls no model.</strong> Each field declares a deterministic (/dɪˌtɜːrmɪˈnɪstɪk/) merge rule — most authoritative first, latest, union, or surface the conflict.</li>
-  </ul>
-  <p>Why not pure RAG: similarity search can't guarantee the content belongs to this vendor, and can't pick the latest or most authoritative value. The same approach fits insurance — customer or claim context, where every answer must be traceable for audit.</p>
-</div>
-
-<h3 id="v360-silent">4.5 Problems and fixes</h3>
-<div class="qa">
-  <div class="q"><span class="tag">Follow-up</span>What problems did you run into, and how did you fix them?</div>
-  <p>Everything deployed fine with no alarms, but the data was wrong. I found these by checking outputs against the sources. Three cases:</p>
-  <ul>
-    <li><strong>Owner field: 30% wrong → under 3%.</strong> The model guessed an owner from meeting notes even when no person was named. I required positive evidence of a person in the source.</li>
-    <li><strong>Status closed: 17 changes blocked.</strong> Action items were marked closed with nothing in the sources saying so. The evidence gate now rejects a status change unless a source supports it.</li>
-    <li><strong>Hashing bug: about $100k a month saved.</strong> The run date was accidentally in the change-detection hash, so every unit looked changed — all 6,297 units reprocessed daily, with a 42-hour backlog per round. Removing it restored incremental skips.</li>
+    <li><strong>No database access for agents.</strong> Agents get the stored facts as a snapshot in the prompt, and can only write their results as immutable artifacts on S3.</li>
+    <li><strong>One Writer checks everything.</strong> Schema, references to existing facts, and evidence gates — then it replaces that source's records as a whole.</li>
+    <li><strong>Evidence gates caught real errors.</strong> The model guessed an owner from meeting notes even when no person was named — 30% wrong. Requiring positive evidence of a person brought it under 3%. And 17 "status closed" changes with nothing in the sources saying so were all blocked.</li>
+    <li><strong>Fix and replay, without rerunning agents.</strong> Artifacts are the only write path, so after a Writer fix we replay them as-is instead of rerunning agents that take 10 to 40 minutes.</li>
   </ul>
 </div>
 
-<!-- ============ 6 ============ -->
-<h2 id="gaps">5. Other JD topics</h2>
-
-<h3 id="g-guard">5.1 Guardrails and security</h3>
+<h3 id="v360-trace">4.5 Facts separated from inferences (/ˈɪnfərənsɪz/)</h3>
 <div class="qa">
-  <div class="q">How do you protect an LLM application against prompt injection and data leakage?</div>
-  <p>I use the OWASP (Open Worldwide Application Security Project) Top 10 for LLM applications as the checklist, with defense in depth. In Maya, four risks mattered most:</p>
+  <div class="q"><span class="tag">Follow-up</span>How do you make every answer traceable?</div>
+  <p>Facts separated from inferences (/ˈɪnfərənsɪz/): every value can be traced back to where it came from. Three points:</p>
   <ul>
-    <li><strong>Prompt injection — separate data from instructions.</strong> Rules live only in the system prompt. Anything from users, documents or tools goes in as data, in user or tool messages, which carry no authority. And the model never holds the keys — identity and permissions are enforced by code — so even if an injection works, it can't reach anything the user couldn't.</li>
-    <li><strong>Sensitive information disclosure — data minimization.</strong> Identity comes only from the login token, never from the conversation, and only whitelisted personal fields reach the model.</li>
-    <li><strong>Excessive agency — least privilege and human approval.</strong> Tools are scoped per session, arguments are validated, and risky actions need the user's approval.</li>
-    <li><strong>Misinformation — ground every output.</strong> Amounts and dates only come from tools, citations are checked against what was retrieved, and when unsure, Maya hands over to a human.</li>
+    <li><strong>Facts point to source evidence.</strong> Each fact records its source and the exact location — file, page or timestamp.</li>
+    <li><strong>Inferences (/ˈɪnfərənsɪz/) point to facts.</strong> For example, "this vendor's business is at risk" lists the fact IDs it rests on. If a fact turns out wrong, we know exactly which inferences to recheck.</li>
+    <li><strong>Append-only, replayable.</strong> Records are never overwritten, so any vendor view can be replayed as of a point in time — a full audit trail.</li>
+  </ul>
+  <p>The same approach fits insurance: customer or claim context where every answer must be traceable for audit.</p>
+</div>
+
+<h3 id="v360-slot">4.6 Code picks the value, not the model</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>What is a slot, and how do you pick the right value when sources disagree?</div>
+  <p>Code picks the value, not the model: each slot declares how to merge its records, so the read path calls no model. Four points:</p>
+  <ul>
+    <li><strong>Vendor → Slot → Record.</strong> A slot is one typed field of a vendor, like owner, open action items or annual sales. It holds records, each with a value, metadata and provenance (/ˈprɑːvənəns/).</li>
+    <li><strong>Four merge rules.</strong> Authority first — for owner, Salesforce wins over meeting notes. Latest — for numbers that change over time. Union with dedup — for action items. Surface the conflict — when sources disagree and none is authoritative, we show both instead of guessing.</li>
+    <li><strong>Status per slot.</strong> Each slot returns its own status — no data, forbidden, not generated, or error — so the caller knows why a value is missing.</li>
+    <li><strong>Deterministic and cheap.</strong> The same data always gives the same answer, with no model cost or latency on reads.</li>
+  </ul>
+</div>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>Why not just use RAG?</div>
+  <p>We evaluated two simpler options and rejected both:</p>
+  <ul>
+    <li><strong>A free-form document per vendor.</strong> No structure, so conflicts are left to the model at read time — results are unstable and there's no history.</li>
+    <li><strong>Pure RAG.</strong> Similarity search can't guarantee the content belongs to this vendor, and can't pick the latest or most authoritative value.</li>
   </ul>
 </div>
 
-<h3 id="g-eval">5.2 Testing hallucination (/həˌluːsɪˈneɪʃən/) and safety</h3>
+<h3 id="v360-orch">4.7 Event-driven orchestration for long agent runs</h3>
 <div class="qa">
-  <div class="q">How do you test for hallucination (/həˌluːsɪˈneɪʃən/) and safety?</div>
-  <p>Evaluation-driven development: offline evals, red teaming and a release gate before launch, monitoring after. Four points:</p>
+  <div class="q"><span class="tag">Follow-up</span>How did you orchestrate agent runs that take 10 to 40 minutes?</div>
+  <p>Event-driven orchestration: don't wait for the agent; let its output trigger the next step. Four points:</p>
   <ul>
-    <li><strong>Golden dataset with graders.</strong> Each case defines the expected tool, the facts the answer must contain, and what it must not contain — made-up numbers, personal data, promises.</li>
-    <li><strong>Red teaming.</strong> An adversarial set — injection, identity spoofing, accessing another user's data, tricking the model into promises — with zero failures allowed.</li>
-    <li><strong>Release gate in CI.</strong> Any prompt, tool or knowledge-base change reruns the suite (/swiːt/), including tool-choice regression; below the threshold, it doesn't ship.</li>
-    <li><strong>Production monitoring.</strong> Traces of every run, and sampled outputs checked against the sources. That's how Vendor360 (/ˈvendər/ three-sixty) found the owner field was wrong 30% of the time.</li>
+    <li><strong>Async dispatch.</strong> Agent runs are longer than Lambda's 15-minute limit, so dispatch returns immediately instead of waiting.</li>
+    <li><strong>S3 events move the flow forward.</strong> When an agent writes its artifact to S3, the event triggers the Writer and the next step.</li>
+    <li><strong>Incremental and capped.</strong> Flags mark which vendors have changed data and which are already running, so only changed vendors are re-run, never twice at once. A global concurrency cap of 50 protects the model quota.</li>
+    <li><strong>Incremental matters: the hashing bug.</strong> The run date was accidentally in the change-detection hash, so every unit looked changed — all 6,297 units reprocessed daily, with a 42-hour backlog per round. Removing it restored incremental skips and saved about $100k a month.</li>
   </ul>
 </div>
-
-<h3 id="g-gov">5.3 Governance and audit</h3>
-<div class="qa">
-  <div class="q">How do you make an AI system ready for governance review and audit?</div>
-  <p>I follow the NIST (National Institute of Standards and Technology) AI Risk Management Framework loop: map the risks, measure them, manage them with controls, and keep the evidence. Three points:</p>
-  <ul>
-    <li><strong>Map risks up front.</strong> Maya's guardrail spec started from a risk table — unauthorized access, personal data leakage, wrong billing promises — and each risk had a control and a test bucket.</li>
-    <li><strong>Measure with thresholds.</strong> Each bucket has a pass threshold — 100% for billing, zero failures for adversarial cases — and the eval report is the evidence for approval.</li>
-    <li><strong>Manage with traceability and human oversight.</strong> Every account tool call is audit-logged; Vendor360 (/ˈvendər/ three-sixty) records are append-only with full provenance; and human approval or handover to customer service records exactly what the AI did.</li>
-  </ul>
-</div>
-
-<!-- ============ 8 ============ -->
-<h2 id="ask">6. Questions to ask the interviewer</h2>
-<ul>
-  <li>"What's the business scope of the team, and what are the main challenges right now?"</li>
-</ul>
 
 </main>
 </div>

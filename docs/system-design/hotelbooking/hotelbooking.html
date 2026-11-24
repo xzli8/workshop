@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Hotel Booking（酒店预订）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#EEF2F6;
+  --text:#1B2430; --muted:#5B6673; --border:#D8DEE6; --border-strong:#B9C2CE;
+  --accent:#0F6E7A; --accent-soft:#DCEFF1; --amber:#A8691A; --amber-soft:#F7ECD9;
+  --code-bg:#F0F3F7; --code-text:#1E2A36;
+  --shadow: 0 1px 2px rgba(20,30,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+    --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+    --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+    --code-bg:#161C24; --code-text:#DCE3EB;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+  --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+  --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+  --code-bg:#161C24; --code-text:#DCE3EB;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif; text-wrap:balance; line-height:1.3; margin:0}
+h1{font-size:2.1rem; font-weight:700; letter-spacing:.01em}
+h2{font-size:1.5rem; font-weight:700; padding-top:.4rem}
+h3{font-size:1.12rem; font-weight:600; color:var(--text)}
+h4{font-family:"Noto Sans SC",system-ui,sans-serif; font-size:.95rem; font-weight:700; color:var(--muted); letter-spacing:.02em}
+p{margin:0}
+ul,ol{margin:0; padding-left:1.4em}
+li{margin:.15em 0}
+li::marker{color:var(--muted)}
+strong{font-weight:700}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-size:.86em; background:var(--code-bg); color:var(--code-text); padding:.1em .4em; border-radius:4px}
+pre{
+  margin:0; background:var(--code-bg); color:var(--code-text);
+  border:1px solid var(--border); border-radius:6px;
+  padding:.9rem 1.1rem; font-size:.8rem; line-height:1.55;
+  overflow-x:auto; white-space:pre; tab-size:4;
+}
+pre code{background:none; padding:0; font-size:inherit}
+
+.eyebrow{font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500}
+.page{max-width:1360px; margin:0 auto; padding:0 1.25rem 4rem}
+
+header.top{padding:2.6rem 0 1.8rem; border-bottom:1px solid var(--border)}
+header.top .lead{max-width:66ch; color:var(--muted); margin-top:.9rem; font-size:1rem}
+.threads{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.6rem}
+.thread{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem 1.1rem; box-shadow:var(--shadow)}
+.thread .num{font-family:"JetBrains Mono",monospace; font-size:.75rem; color:var(--accent); letter-spacing:.08em}
+.thread h3{margin-top:.25rem; font-size:1.05rem}
+.thread p{margin-top:.5rem; font-size:.88rem; color:var(--muted); line-height:1.65}
+.thread a{display:inline-block; margin-top:.6rem; font-size:.85rem}
+
+.layout{display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; margin-top:1.5rem}
+main{min-width:0}
+section.part{padding:2.2rem 0 1rem}
+section.part + section.part{border-top:1px solid var(--border)}
+.part-head{display:flex; align-items:baseline; gap:.9rem; margin-bottom:.4rem}
+.part-head .num{font-family:"JetBrains Mono",monospace; color:var(--accent); font-size:.85rem; letter-spacing:.08em}
+.mainline{
+  margin:.9rem 0 1.4rem; padding:.85rem 1.1rem; background:var(--accent-soft);
+  border-radius:6px; font-size:.92rem; line-height:1.7;
+}
+.mainline b{color:var(--accent)}
+.block{display:grid; gap:.8rem; margin-top:1.6rem}
+.block > h3{padding-bottom:.3rem; border-bottom:1px dashed var(--border)}
+.prose{max-width:none}
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem}
+
+.tbl{overflow-x:auto; border:1px solid var(--border); border-radius:6px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.55; min-width:560px}
+th,td{padding:.55rem .75rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--border)}
+th{font-weight:700; color:var(--muted); font-size:.78rem; letter-spacing:.04em; background:var(--surface-2); white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:500; white-space:nowrap}
+table.wl td{white-space:normal; font-weight:400}
+td ul.pts{margin:0; padding-left:1.1em; white-space:normal}
+td ul.pts li{margin:.1em 0}
+table.wl td[rowspan]{font-weight:500}
+table.wl td[rowspan] b{display:block; font-size:1rem}
+.tbl.wide table{min-width:760px}
+.num-col{font-variant-numeric:tabular-nums}
+
+.aside{border:1px dashed var(--border-strong); border-radius:8px; padding:.8rem 1rem; background:var(--surface-2); color:var(--muted); font-size:.9rem; display:grid; gap:.5rem}
+.aside-title{font-weight:700; color:var(--text); font-size:.85rem; letter-spacing:.03em}
+.aside pre{margin:0}
+.aside-sub{font-weight:700; color:var(--text); font-size:.85rem; margin-top:.3rem}
+.aside ul{margin:0; padding-left:1.2em}
+.note{font-size:.88rem; color:var(--muted); padding-left:.9rem; border-left:2px solid var(--border-strong)}
+
+footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--border); color:var(--muted); font-size:.8rem}
+.back{font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top" id="top">
+  <h1>Hotel Booking（酒店预订）</h1>
+</header>
+<div class="layout">
+<main>
+<div class="aside" style="margin-top:1.6rem">
+<div class="aside-title">要点</div>
+<div class="aside-sub">题目本质</div>
+<ul>
+<li>库存是&quot;房型 × 日期&quot;的计数，一个订单同时占多晚、多间</li>
+<li>写少读多：预订高峰约 100 单/秒，搜索是主要流量和主要难点</li>
+</ul>
+<div class="aside-sub">写路径</div>
+<ul>
+<li>一个事务里按日期顺序锁 M 行，条件扣减，更新行数不等于晚数就回滚</li>
+<li>多晚原子性靠事务，不超订靠条件写，防死锁靠固定加锁顺序</li>
+</ul>
+<div class="aside-sub">读路径</div>
+<ul>
+<li>搜索和查看的余量只用于展示，预订时以数据库为准重新校验</li>
+<li>按日期范围过滤可用性并按价格排序，是搜索的难点</li>
+</ul>
+<div class="aside-sub">区分三道题</div>
+<ul>
+<li>库存有没有身份，决定预留是&quot;占一个 key&quot;还是&quot;数一个数&quot;</li>
+<li>一次占位涉及一行还是多行，决定要不要考虑原子性和加锁顺序</li>
+<li>用户排队后还要不要自己操作，决定排人还是排任务</li>
+</ul>
+</div>
+<section class="part" id="problem">
+<div class="part-head"><span class="num">1</span><h2>题目与澄清</h2></div>
+<div class="block"><h3>题目</h3><ul class="prose">
+<li>酒店方在平台上发布房型和每天可售的房间数</li>
+<li>用户按城市和入住、退房日期搜索酒店，查看各房型的价格和余量</li>
+<li>用户预订一个房型若干晚并支付</li>
+<li>一个订单可能跨多晚：任何一晚都不能超订</li>
+<li>节假日高峰期搜索和预订保持可用</li>
+</ul></div>
+<div class="block"><h3>澄清</h3><ul class="prose">
+<li>库存由平台自己管（酒店方维护每个房型每天的可售数量和价格），不对接外部供应商</li>
+<li>一个订单：一家酒店、一个房型、N 间、M 晚</li>
+<li>先占房，10 分钟内付款，未付款释放</li>
+<li>搜索：城市加日期，按价格排序，只返回这些晚上都有房的酒店</li>
+<li>100 万家酒店，1000 万日活，搜索和预订约 100:1</li>
+</ul></div>
+</section>
+<section class="part" id="fr">
+<div class="part-head"><span class="num">2</span><h2>功能需求</h2></div>
+<div class="block"><h3>核心</h3><ul class="prose">
+<li>搜索酒店（城市加日期，每晚都有房，按价格排序）</li>
+<li>查看酒店（各房型在这些日期的价格和余量）</li>
+<li>预订（一个房型 N 间 M 晚，占房保留 10 分钟，付款后确认）</li>
+</ul></div>
+<div class="block"><h3>范围外</h3><ul class="prose">
+<li>取消、退款、改期</li>
+<li>评价、推荐</li>
+<li>酒店方后台</li>
+<li>对接外部供应商</li>
+</ul></div>
+</section>
+<section class="part" id="nfr">
+<div class="part-head"><span class="num">3</span><h2>非功能需求与估算</h2></div>
+<div class="block"><h3>非功能需求（顺序：CAP、延迟、规模、本题特有）</h3><ul class="prose">
+<li><b>CAP</b>（Consistency, Availability, Partition tolerance，一致性、可用性、分区容错）<ul>
+<li>预订：一致性（任何一晚都不能超订）</li>
+<li>搜索、查看：可用性（最终一致，1 分钟内；预订时重新校验）</li>
+</ul></li>
+<li><b>延迟</b><ul>
+<li>搜索 200 毫秒内</li>
+<li>预订 1 秒内</li>
+</ul></li>
+<li><b>规模</b><ul>
+<li>100 万家酒店，1000 万日活，读远多于写</li>
+<li>搜索：10^7 × 10 / 10^5 = 10^3 QPS（Queries Per Second，每秒请求数），高峰 10^4</li>
+<li>预订：10^7 × 0.1 / 10^5 = 10 单/秒，高峰 100 单/秒</li>
+<li>库存：10^6 家酒店 × 10 个房型 × 365 天 = 36.5 亿行/年（每家 10 个房型是假设）</li>
+</ul></li>
+<li><b>本题特有</b><ul>
+<li>多晚原子性（每一晚都占到，或者整单失败）</li>
+<li>未付款的占房自动释放</li>
+<li>幂等（重试不产生两个订单，支付回调重复不重复扣款）</li>
+</ul></li>
+</ul></div>
+</section>
+<section class="part" id="entities">
+<div class="part-head"><span class="num">4</span><h2>核心实体与 API</h2></div>
+<div class="block"><h3>核心实体</h3><ul class="prose">
+<li>User</li>
+<li>Hotel</li>
+<li>RoomType</li>
+<li>Inventory（按天，一个房型每天一行，所以单列，不是 RoomType 的字段）</li>
+<li>Booking</li>
+</ul></div>
+<div class="block"><h3>API（与功能需求一一对应）</h3><pre><code>- search hotels
+GET /hotels/search?city={city}&amp;checkIn={date}&amp;checkOut={date}&amp;rooms={n}
+&amp;sort=PRICE&amp;pageSize={pageSize}&amp;cursor={cursor} -&gt; Partial&lt;Hotel&gt;[]
+
+- view hotel
+GET /hotels/:hotelId?checkIn={date}&amp;checkOut={date}&amp;rooms={n} -&gt; Hotel, RoomType[] (price, available)
+
+- book rooms
+POST /bookings -&gt; bookingId | no availability
+Header: JWT | session (userId), Idempotency-Key
+Body: {
+    roomTypeId,
+    checkIn,
+    checkOut,
+    rooms
+}
+
+POST /bookings/:bookingId/pay -&gt; 200 OK
+Header: JWT | session (userId)
+Body: {
+    paymentIntent
+}</code></pre>
+<ul class="prose">
+<li><code>checkOut</code> 是退房日，不占库存（12 月 1 日入住、3 日退房，扣 1 日和 2 日两晚）</li>
+<li><code>Idempotency-Key</code> 由客户端按&quot;一次下单意图&quot;生成（进入确认页或点预订时生成一次，重试带同一个 key），不是每个请求换一个</li>
+</ul></div>
+</section>
+<section class="part" id="hld">
+<div class="part-head"><span class="num">5</span><h2>高层设计</h2></div>
+<div class="block"><h3>组件（只满足功能需求，全部走数据库）</h3><pre><code>Client -(CDN)-&gt; APIGateway -&gt; Search service  (search)       -&gt; Database (postgresql)
+                           -&gt; Hotel service   (view)         -&gt; Database (postgresql)
+                           -&gt; Booking service (reserve, pay) -&gt; Database (postgresql)
+3rd payment (stripe) -callback-&gt; Booking service
+Cron -&gt; Database (release expired reservations)
+Hotel admin (out of scope) -&gt; Database</code></pre></div>
+<div class="block"><h3>表</h3><pre><code>Hotel:     id, name, city, ...
+RoomType:  id, hotelId, name, ...
+Inventory: roomTypeId, date, hotelId, available, price     PK (roomTypeId, date)
+Booking:   id, userId, roomTypeId, checkIn, checkOut, rooms,
+           status: pending | confirmed | expired, expireAt, idempotencyKey
+           UNIQUE (userId, idempotencyKey)</code></pre>
+<ul class="prose">
+<li><code>roomTypeId</code> 全局唯一，加日期就能定位一行库存；<code>hotelId</code> 只用作分片键</li>
+</ul></div>
+<div class="block"><h3>search</h3><pre><code>SELECT hotelId, roomTypeId, SUM(price) AS total
+FROM inventory JOIN roomType JOIN hotel
+WHERE city = city AND date &gt;= checkIn AND date &lt; checkOut AND available &gt;= rooms
+GROUP BY hotelId, roomTypeId
+HAVING COUNT(*) = nights          (available on every night)
+ORDER BY total LIMIT pageSize     (keep the cheapest room type per hotel)</code></pre></div>
+<div class="block"><h3>view</h3><pre><code>SELECT roomTypeId, SUM(price) AS total, MIN(available) AS available
+FROM inventory
+WHERE roomTypeId IN (room types of the hotel) AND date &gt;= checkIn AND date &lt; checkOut
+GROUP BY roomTypeId               (bookable rooms = min available over the nights)</code></pre></div>
+<div class="block"><h3>reserve</h3><pre><code>BEGIN;
+SELECT ... FROM inventory
+WHERE roomTypeId = roomTypeId AND date &gt;= checkIn AND date &lt; checkOut
+ORDER BY date FOR UPDATE;          (lock in date order -&gt; no deadlock between overlapping stays)
+UPDATE inventory SET available = available - rooms
+WHERE roomTypeId = roomTypeId AND date &gt;= checkIn AND date &lt; checkOut AND available &gt;= rooms;
+(rows updated != nights -&gt; ROLLBACK, no availability)
+INSERT INTO booking (..., status, expireAt, idempotencyKey)
+VALUES (..., pending, now + 10 min, key);
+(unique violation -&gt; ROLLBACK, return the existing bookingId)
+COMMIT;</code></pre></div>
+<div class="block"><h3>pay（callback）</h3><pre><code>UPDATE booking SET status = confirmed
+WHERE id = bookingId AND status = pending;
+(0 rows updated -&gt; read status: confirmed -&gt; duplicate callback, ignore; expired -&gt; refund)</code></pre></div>
+<div class="block"><h3>release（cron，每分钟）</h3><pre><code>SELECT id, roomTypeId, checkIn, checkOut, rooms FROM booking
+WHERE status = pending AND expireAt &lt; now LIMIT 1000;   (index: status, expireAt)
+
+for each booking:
+BEGIN;
+UPDATE booking SET status = expired
+WHERE id = bookingId AND status = pending;
+(0 rows updated -&gt; just paid -&gt; skip)
+UPDATE inventory SET available = available + rooms
+WHERE roomTypeId = roomTypeId AND date &gt;= checkIn AND date &lt; checkOut;
+COMMIT;</code></pre></div>
+</section>
+<section class="part" id="deepdive">
+<div class="part-head"><span class="num">6</span><h2>深入（与非功能需求一一对应）</h2></div>
+<div class="block"><h3>1. 怎么保证任何一晚都不超订（CAP：预订要一致性；特有：多晚原子性）</h3><ul class="prose">
+<li>一个事务里对 N 行库存做条件写（CAS，Compare-And-Swap，比较并交换；<code>available &gt;= rooms</code>），更新行数不等于晚数就回滚</li>
+<li>按日期顺序加锁（<code>SELECT ... ORDER BY date FOR UPDATE</code> 再 <code>UPDATE</code>），日期重叠的订单之间不会死锁</li>
+<li>高峰 100 单/秒分散在很多房型上，争用低，数据库条件写足够，不需要 Redis 闸门</li>
+<li>搜索和查看里的余量只用于展示，占房时一定重新校验</li>
+</ul></div>
+<div class="block"><h3>2. 怎么让搜索在 200 毫秒内（延迟；CAP：搜索要可用性）</h3><div class="tbl wide"><table class="wl"><thead><tr>
+<th>方案</th>
+<th>做法</th>
+<th>特点</th>
+</tr></thead><tbody>
+<tr><td>数据库查询</td><td>在一个城市的&quot;酒店 × 房型 × 晚数&quot;行上过滤加分组</td><td>基础方案；慢，和预订的写入抢资源</td></tr>
+<tr><td>ES（Elasticsearch）+ CDC（Change Data Capture，变更数据捕获）</td><td>每个（房型，日期）一条文档，带 hotelId、city、price、available，按 city 做 routing；过滤城市、日期、余量后按房型分组（条数等于晚数，价格求和），按总价排序</td><td>离开主库，过时 1 分钟内可接受；每次查询仍要聚合一个城市的全部相关文档</td></tr>
+<tr><td>内存可用性服务 + CDC</td><td><code>city -&gt; hotelId[]</code>，<code>hotelId -&gt; roomTypeId[]</code>，<code>roomTypeId -&gt; price[365], available[365]</code>（下标是距今天的天数）；每个房型检查每晚 <code>available &gt;= rooms</code>，价格求和，每家酒店留最便宜的房型，再排序</td><td>只做数组读取，没有索引查询；约 22 GB（1000 万房型 × 365 天 × 6 字节），按城市分片；重启要重新加载；ES 只存酒店静态信息（关键词、地理、筛选）出候选集</td></tr>
+<tr><td>+ 结果缓存</td><td>Redis，key 是 <code>(city, checkIn, checkOut, rooms, sort, page)</code>，TTL（Time To Live，存活时间）1 分钟</td><td>节假日的热门查询靠它扛</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li>内存服务这一档和携程、美团的拆分思路相同（先出候选，再用内存里的动态数据现算），依据见页尾来源；数组结构和 22 GB 是按本题假设推的</li>
+<li>ES 聚合能否稳定在 200 毫秒内取决于城市的酒店数，没有实测数据</li>
+</ul>
+<pre><code>- ES query (2 nights, 2 rooms; from memory, not tested)
+{
+  &quot;size&quot;: 0,
+  &quot;query&quot;: { &quot;bool&quot;: { &quot;filter&quot;: [
+    { &quot;term&quot;:  { &quot;city&quot;: &quot;bali&quot; } },
+    { &quot;range&quot;: { &quot;date&quot;: { &quot;gte&quot;: &quot;2026-12-01&quot;, &quot;lt&quot;: &quot;2026-12-03&quot; } } },
+    { &quot;range&quot;: { &quot;available&quot;: { &quot;gte&quot;: 2 } } }
+  ] } },
+  &quot;aggs&quot;: {
+    &quot;byRoomType&quot;: {
+      &quot;terms&quot;: { &quot;field&quot;: &quot;roomTypeId&quot;, &quot;size&quot;: 50000 },
+      &quot;aggs&quot;: {
+        &quot;nights&quot;:    { &quot;value_count&quot;: { &quot;field&quot;: &quot;date&quot; } },
+        &quot;total&quot;:     { &quot;sum&quot;: { &quot;field&quot;: &quot;price&quot; } },
+        &quot;hotel&quot;:     { &quot;terms&quot;: { &quot;field&quot;: &quot;hotelId&quot;, &quot;size&quot;: 1 } },
+        &quot;allNights&quot;: { &quot;bucket_selector&quot;: { &quot;buckets_path&quot;: { &quot;n&quot;: &quot;nights&quot; }, &quot;script&quot;: &quot;params.n == 2&quot; } },
+        &quot;cheapest&quot;:  { &quot;bucket_sort&quot;: { &quot;sort&quot;: [ { &quot;total&quot;: &quot;asc&quot; } ], &quot;size&quot;: 100 } }
+      }
+    }
+  }
+}
+(Search service: walk the sorted room types, keep the first one per hotel, until a page of 20 hotels is full)</code></pre></div>
+<div class="block"><h3>3. 怎么存 36.5 亿行库存并扩展读（规模）</h3><ul class="prose">
+<li>库存按日期（月）分区，删掉过去的分区，只保留未来 1 年（总量上限约 36.5 亿行，按每行 50 字节约 180 GB）</li>
+<li>单节点不够时，库存和订单按 <code>hotelId</code> 分片（一个订单只涉及一家酒店，事务不跨分片）</li>
+<li>搜索不在分片上做 scatter-gather，走第 2 条的搜索方案；查看和占房按 <code>hotelId</code> 路由</li>
+<li>查看：酒店静态信息走缓存（Redis、CDN），余量读只读副本</li>
+</ul></div>
+<div class="block"><h3>4. 怎么释放未付款的占房（特有：自动释放）</h3><div class="tbl wide"><table class="wl"><thead><tr>
+<th>方案</th>
+<th>库存回来的时间</th>
+<th>代价</th>
+</tr></thead><tbody>
+<tr><td>booking status + cron</td><td>最多晚一个 cron 周期</td><td>基础方案</td></tr>
+<tr><td>booking status + 延迟消息（MQ，Message Queue，消息队列；延迟 10 分钟）</td><td>准时</td><td>多一个组件</td></tr>
+<tr><td>booking status + expireAt（lazy）</td><td>准时</td><td>没有释放任务；库存改为支付时扣；占房时对与本次日期重叠的有效 pending 订单按晚求和（<code>available - held &gt;= rooms</code>）；每次只需对几行求和（和秒杀不同）；展示的余量包含被占住的房间；没有释放事件，不能和 Redis 闸门一起用（只适合数据库这一档）</td></tr>
+<tr><td>Redis Hash <code>hold:{roomTypeId}:{date}</code>（field 是 bookingId，value 是间数，字段级 TTL 600 秒，Redis 7.4 以上）</td><td>约 1 秒</td><td>库存改为支付时扣；占房用 Lua 一次处理 M 晚（同一个槽，用 <code>{roomTypeId}</code> 做哈希标签）；一单 M 个 key、要求和而不是计数、只为过期多一个组件、Redis 挂了占房丢失；高峰才 100 单/秒，不划算</td></tr>
+</tbody></table></div>
+<pre><code>- reserve (lazy release; inventory.available = total - confirmed)
+BEGIN;
+SELECT date, available FROM inventory
+WHERE roomTypeId = roomTypeId AND date &gt;= checkIn AND date &lt; checkOut
+ORDER BY date FOR UPDATE;
+SELECT checkIn, checkOut, rooms FROM booking
+WHERE roomTypeId = roomTypeId AND status = pending AND expireAt &gt; now
+AND checkIn &lt; :checkOut AND checkOut &gt; :checkIn;       (live reservations overlapping this stay)
+(for each night: held = sum of rooms covering it; any night available - held &lt; rooms -&gt; ROLLBACK)
+INSERT INTO booking (..., status, expireAt) VALUES (..., pending, now + 10 min);
+COMMIT;
+
+- pay (lazy release)
+BEGIN;
+UPDATE booking SET status = confirmed
+WHERE id = bookingId AND status = pending AND expireAt &gt; now;
+(0 rows updated -&gt; read status: confirmed -&gt; duplicate callback, ignore; else expired -&gt; refund)
+UPDATE inventory SET available = available - rooms
+WHERE roomTypeId = roomTypeId AND date &gt;= checkIn AND date &lt; checkOut AND available &gt;= rooms;
+COMMIT;</code></pre></div>
+<div class="block"><h3>5. 怎么让预订幂等（特有：幂等）</h3><ul class="prose">
+<li>占房：客户端每次下单意图一个 Idempotency-Key，<code>UNIQUE (userId, idempotencyKey)</code>，重试返回同一个 bookingId</li>
+<li>支付：条件更新 pending → confirmed，更新 0 行就读状态（confirmed：重复回调，忽略；expired：退款）</li>
+</ul></div>
+<div class="block"><h3>6. 热点酒店的突发流量怎么办（规模：节假日高峰）</h3><div class="tbl"><table class="wl"><thead><tr>
+<th>档位</th>
+<th>做法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>0 ~ 1 万</td><td>数据库条件写</td><td>总量大但分散（没有热点）时按 <code>hotelId</code> 分片即可，不需要 Redis</td></tr>
+<tr><td>1 万 ~ 10 万</td><td>Redis 闸门 + 数据库条件写</td><td>只给热点房型上闸门（全量库存 36.5 亿行放不进 Redis）；<code>avail:{roomTypeId}:{date}</code>，Lua 检查每一晚 <code>&gt;= rooms</code> 再对每晚 <code>DECRBY rooms</code>；事务失败或释放后 <code>INCRBY</code> 加回</td></tr>
+<tr><td>超过 10 万</td><td>MQ + 数据库条件写</td><td>订单请求作为任务排队</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li>档位数字沿用 ticketmaster 笔记的写法，没有另外查证</li>
+<li>排任务不排人：点预订时房型和日期已经选好，系统可以替用户完成预订（ticketmaster 放行后用户要自己选座，所以排人）</li>
+</ul>
+<pre><code>- MQ tier
+enqueue: POST /bookings generates bookingId (snowflake, not database auto increment), sends
+         {bookingId, userId, roomTypeId, checkIn, checkOut, rooms} to MQ (partition by roomTypeId), returns bookingId
+consume: workers run the reserve transaction at database capacity, bookingId = PK
+         (redelivered message -&gt; PK conflict -&gt; skip); no availability -&gt; SET booking:result:{bookingId} EX
+result:  client polls GET /bookings/:bookingId -&gt; processing (no row yet) | pending (go to pay) | no availability
+sold out flag for (roomTypeId, dates) -&gt; reject before enqueue</code></pre></div>
+</section>
+<section class="part" id="compare">
+<div class="part-head"><span class="num">7</span><h2>和 ticketmaster、flashsale 的区别与联系</h2></div>
+<div class="block"><h3>联系（骨架相同：先占位、限时支付、过期释放）</h3><ul class="prose">
+<li>占位和支付都是条件写，数据库是唯一真相</li>
+<li>前面加的 Redis、队列只是过滤和削峰</li>
+<li>展示用的余量可以过时，下单时重新校验</li>
+<li>支付回调更新 0 行时要再读一次状态（重复回调忽略，已过期退款）</li>
+<li>流量档位相同：数据库条件写 → Redis → 排队</li>
+</ul></div>
+<div class="block"><h3>区别</h3><div class="tbl wide"><table class="wl"><thead><tr>
+<th></th>
+<th>ticketmaster</th>
+<th>flashsale</th>
+<th>酒店预订</th>
+</tr></thead><tbody>
+<tr><td>库存单位</td><td>每张票有身份，一票一行</td><td>可互换的一个计数</td><td>每个房型每天一个计数</td></tr>
+<tr><td>一次占位改几行</td><td>1 行（多张票时多行）</td><td>1 行</td><td>M 行（每晚一行）</td></tr>
+<tr><td>预留时回答的问题</td><td>这张票被占了吗</td><td>还剩几件</td><td>这几晚每一晚都够吗</td></tr>
+<tr><td>主要难点</td><td>热门场次的抢票和选座</td><td>100 万 QPS 争同一行</td><td>按日期范围搜索，多晚原子性</td></tr>
+<tr><td>写并发</td><td>热门场次高</td><td>极高</td><td>低，只有热点房型高</td></tr>
+<tr><td>写路径上的 Redis</td><td><code>SET ticket:{id} NX EX</code>，一票一 key</td><td><code>DECR</code> 闸门，或 Hash 字段 TTL 存预留</td><td>默认不需要，只给热点房型加闸门</td></tr>
+<tr><td>Redis TTL 做自动释放</td><td>天然适合（key 就是占位，不用计数）</td><td>能做（要计数，<code>HLEN</code> 有短暂多算）</td><td>能做但不划算（M 个 key，要求和）</td></tr>
+<tr><td>lazy 释放</td><td>高效（看这一行的状态和时间）</td><td>低效（每次数最多 1 万条）</td><td>高效（只对几条重叠的占房求和）</td></tr>
+<tr><td>排队排什么</td><td>人（Sorted Set，放行后用户自己选座）</td><td>订单任务（MQ）</td><td>订单任务（MQ，按 <code>roomTypeId</code> 分区）</td></tr>
+<tr><td>搜索</td><td>ES 搜场次，静态信息</td><td>没有</td><td>按日期范围过滤可用性并按价格排序</td></tr>
+<tr><td>死锁风险</td><td>订多张票时按 <code>ticketId</code> 排序加锁</td><td>无（单行）</td><td>按日期排序加锁</td></tr>
+</tbody></table></div></div>
+</section>
+<footer>图：<code>hotelbooking.excalidraw</code>（同目录）。相关：<a href="../flashsale/flashsale.html">Flash Sale</a>、<a href="../ticketmaster/ticketmaster.html">Ticketmaster</a>。来源：<a href="https://cloud.tencent.cn/developer/article/2011502">携程百亿级缓存系统探索之路（本地缓存结构选型与内存压缩）</a>、<a href="https://tech.meituan.com/2016/12/26/data-consistency.html">美团酒店直连产品数据一致性演进</a>、<a href="https://tech.meituan.com/2019/01/10/deep-learning-in-meituan-hotel-search-engine.html">美团：深度学习在搜索业务中的探索与实践（正文未能打开，只引用了摘要）</a>、<a href="https://redis.io/docs/latest/commands/hexpire/">Redis HEXPIRE</a>。</footer>
+</main>
+</div>
+</div>
+</body>
+</html>

@@ -17,7 +17,7 @@ public class _228summaryRanges {
             int left = 0, right = 1;
             while (right <= nums.length) {
                 // 满足条件，右边界右移
-                while (right < nums.length && nums[right] == nums[right-1] + 1) {
+                while (right < nums.length && nums[right] == nums[right - 1] + 1) {
                     right++;
                 }
 

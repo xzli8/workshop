@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Notification System（通知系统）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#EEF2F6;
+  --text:#1B2430; --muted:#5B6673; --border:#D8DEE6; --border-strong:#B9C2CE;
+  --accent:#0F6E7A; --accent-soft:#DCEFF1; --amber:#A8691A; --amber-soft:#F7ECD9;
+  --code-bg:#F0F3F7; --code-text:#1E2A36;
+  --shadow: 0 1px 2px rgba(20,30,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+    --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+    --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+    --code-bg:#161C24; --code-text:#DCE3EB;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+  --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+  --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+  --code-bg:#161C24; --code-text:#DCE3EB;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif; text-wrap:balance; line-height:1.3; margin:0}
+h1{font-size:2.1rem; font-weight:700; letter-spacing:.01em}
+h2{font-size:1.5rem; font-weight:700; padding-top:.4rem}
+h3{font-size:1.12rem; font-weight:600; color:var(--text)}
+h4{font-family:"Noto Sans SC",system-ui,sans-serif; font-size:.95rem; font-weight:700; color:var(--muted); letter-spacing:.02em}
+p{margin:0}
+ul,ol{margin:0; padding-left:1.4em}
+li{margin:.15em 0}
+li::marker{color:var(--muted)}
+strong{font-weight:700}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-size:.86em; background:var(--code-bg); color:var(--code-text); padding:.1em .4em; border-radius:4px}
+pre{
+  margin:0; background:var(--code-bg); color:var(--code-text);
+  border:1px solid var(--border); border-radius:6px;
+  padding:.9rem 1.1rem; font-size:.8rem; line-height:1.55;
+  overflow-x:auto; white-space:pre; tab-size:4;
+}
+pre code{background:none; padding:0; font-size:inherit}
+
+.eyebrow{font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500}
+.page{max-width:1360px; margin:0 auto; padding:0 1.25rem 4rem}
+
+header.top{padding:2.6rem 0 1.8rem; border-bottom:1px solid var(--border)}
+header.top .lead{max-width:66ch; color:var(--muted); margin-top:.9rem; font-size:1rem}
+.threads{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.6rem}
+.thread{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem 1.1rem; box-shadow:var(--shadow)}
+.thread .num{font-family:"JetBrains Mono",monospace; font-size:.75rem; color:var(--accent); letter-spacing:.08em}
+.thread h3{margin-top:.25rem; font-size:1.05rem}
+.thread p{margin-top:.5rem; font-size:.88rem; color:var(--muted); line-height:1.65}
+.thread a{display:inline-block; margin-top:.6rem; font-size:.85rem}
+
+.layout{display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; margin-top:1.5rem}
+main{min-width:0}
+section.part{padding:2.2rem 0 1rem}
+section.part + section.part{border-top:1px solid var(--border)}
+.part-head{display:flex; align-items:baseline; gap:.9rem; margin-bottom:.4rem}
+.part-head .num{font-family:"JetBrains Mono",monospace; color:var(--accent); font-size:.85rem; letter-spacing:.08em}
+.mainline{
+  margin:.9rem 0 1.4rem; padding:.85rem 1.1rem; background:var(--accent-soft);
+  border-radius:6px; font-size:.92rem; line-height:1.7;
+}
+.mainline b{color:var(--accent)}
+.block{display:grid; gap:.8rem; margin-top:1.6rem}
+.block > h3{padding-bottom:.3rem; border-bottom:1px dashed var(--border)}
+.prose{max-width:none}
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem}
+
+.tbl{overflow-x:auto; border:1px solid var(--border); border-radius:6px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.55; min-width:560px}
+th,td{padding:.55rem .75rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--border)}
+th{font-weight:700; color:var(--muted); font-size:.78rem; letter-spacing:.04em; background:var(--surface-2); white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:500; white-space:nowrap}
+table.wl td{white-space:normal; font-weight:400}
+td ul.pts{margin:0; padding-left:1.1em; white-space:normal}
+td ul.pts li{margin:.1em 0}
+table.wl td[rowspan]{font-weight:500}
+table.wl td[rowspan] b{display:block; font-size:1rem}
+.tbl.wide table{min-width:760px}
+.num-col{font-variant-numeric:tabular-nums}
+
+.aside{border:1px dashed var(--border-strong); border-radius:8px; padding:.8rem 1rem; background:var(--surface-2); color:var(--muted); font-size:.9rem; display:grid; gap:.5rem}
+.aside-title{font-weight:700; color:var(--text); font-size:.85rem; letter-spacing:.03em}
+.aside pre{margin:0}
+.aside-sub{font-weight:700; color:var(--text); font-size:.85rem; margin-top:.3rem}
+.aside ul{margin:0; padding-left:1.2em}
+.note{font-size:.88rem; color:var(--muted); padding-left:.9rem; border-left:2px solid var(--border-strong)}
+
+footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--border); color:var(--muted); font-size:.8rem}
+.back{font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top" id="top">
+  <h1>Notification System（通知系统）</h1>
+</header>
+<div class="layout">
+<main>
+<div class="aside" style="margin-top:1.6rem">
+<div class="aside-title">要点</div>
+<div class="aside-sub">题目本质</div>
+<ul>
+<li>给内部业务方提供统一的发通知能力，渠道是 App 推送、短信、邮件</li>
+<li>两个核心保证：不丢（至少投递一次），尽可能不重复</li>
+</ul>
+<div class="aside-sub">不丢</div>
+<ul>
+<li>只写库（status = pending），CDC 读日志入队，cron 扫长时间 pending 的记录兜底</li>
+<li>数据库是真相，队列里的东西丢了要能从数据库补回</li>
+</ul>
+<div class="aside-sub">不重复</div>
+<ul>
+<li>三层：提交用唯一约束，消费用抢占，对外靠供应商幂等</li>
+<li>剩下的缺口按类型取舍：事务类宁重勿丢，营销类宁丢勿重</li>
+</ul>
+<div class="aside-sub">瓶颈在供应商</div>
+<ul>
+<li>加 worker 到供应商额度上限就没有意义了</li>
+<li>队列隔离之外，供应商额度也要按类别隔离</li>
+</ul>
+</div>
+<section class="part" id="problem">
+<div class="part-head"><span class="num">1</span><h2>题目与范围</h2></div>
+<div class="block"><h3>题目</h3><ul class="prose">
+<li>业务方（订单、支付、营销）调用统一接口发通知</li>
+<li>渠道：App 推送、短信、邮件</li>
+<li>例：订单确认、支付结果、出票、降价提醒、促销</li>
+</ul></div>
+<div class="block"><h3>功能需求</h3><ul class="prose">
+<li>业务方发通知（单个用户或批量，模板加参数，指定渠道和优先级）</li>
+<li>用户设置偏好（渠道开关、退订营销）</li>
+<li>查询发送状态</li>
+</ul></div>
+<div class="block"><h3>范围外</h3><ul class="prose">
+<li>模板管理后台</li>
+<li>营销人群圈选</li>
+<li>数据分析</li>
+</ul></div>
+</section>
+<section class="part" id="nfr">
+<div class="part-head"><span class="num">2</span><h2>非功能需求</h2></div>
+<div class="block"><h3>顺序：CAP、延迟、规模、本题特有</h3><ul class="prose">
+<li><b>CAP</b>（Consistency, Availability, Partition tolerance，一致性、可用性、分区容错）<ul>
+<li>可用性优先，最终送达</li>
+</ul></li>
+<li><b>延迟</b><ul>
+<li>事务类（验证码、订单确认）几秒内</li>
+<li>营销类分钟级</li>
+</ul></li>
+<li><b>规模</b>（按 1000 万日活假设）<ul>
+<li>平均约 1000 条/秒</li>
+<li>营销群发时入队峰值约 10 万条/秒</li>
+</ul></li>
+<li><b>本题特有</b><ul>
+<li>不丢（至少投递一次）</li>
+<li>不重复打扰</li>
+<li>优先级隔离（营销群发不能堵住验证码）</li>
+<li>尊重用户偏好，限制每人每天的条数</li>
+<li>第三方渠道会限流、会故障</li>
+</ul></li>
+</ul></div>
+</section>
+<section class="part" id="entities">
+<div class="part-head"><span class="num">3</span><h2>核心实体与 API</h2></div>
+<div class="block"><h3>核心实体</h3><ul class="prose">
+<li>User</li>
+<li>Device（推送 token）</li>
+<li>Preference</li>
+<li>Template</li>
+<li>Notification</li>
+</ul></div>
+<div class="block"><h3>API（与功能需求一一对应）</h3><pre><code>- send notification
+POST /notifications -&gt; notificationId
+Body: {
+    userIds[],
+    templateId,
+    params,
+    channels[],
+    priority,
+    idempotencyKey
+}
+
+- set preference
+PUT /users/:userId/preferences
+Header: JWT | session (userId)
+Body: {
+    channel,
+    category,
+    enabled
+}
+
+- query status
+GET /notifications/:notificationId -&gt; status per channel</code></pre></div>
+</section>
+<section class="part" id="hld">
+<div class="part-head"><span class="num">4</span><h2>高层设计</h2></div>
+<div class="block"><h3>组件</h3><pre><code>Business services -&gt; Notification service -&gt; Database (Notification, status = pending)
+Database -CDC-&gt; MQ (topic per channel x priority)
+MQ -&gt; Push worker  -&gt; APNs / FCM
+   -&gt; SMS worker   -&gt; SMS provider
+   -&gt; Email worker -&gt; Email provider
+worker updates status after sending; provider receipt callback updates it again
+Cron -&gt; Database (re-enqueue notifications stuck in pending)</code></pre>
+<ul class="prose">
+<li>Notification service 做四件事：校验和幂等、查用户偏好、渲染模板、写库</li>
+<li>MQ（Message Queue，消息队列）；CDC（Change Data Capture，变更数据捕获）</li>
+<li>APNs（Apple Push Notification service，苹果推送服务）；FCM（Firebase Cloud Messaging，谷歌推送服务）</li>
+</ul></div>
+</section>
+<section class="part" id="deepdive">
+<div class="part-head"><span class="num">5</span><h2>深入（与非功能需求对应）</h2></div>
+<div class="block"><h3>1. 怎么不丢（特有：至少投递一次）</h3><ul class="prose">
+<li>问题：写数据库和发 MQ 是两个系统，没有共同的事务</li>
+<li>先写库再发 MQ：写库成功、发 MQ 前崩溃，记录在但没人去发<ul>
+</ul></li>
+<li>先发 MQ 再写库：消息发了、写库失败，通知发出去了但查不到状态<ul>
+</ul></li>
+</ul>
+<ul class="prose">
+<li><b>做法</b>：Notification service 只写库（status = pending）；CDC 读数据库日志，把插入变成消息入队；worker 发送成功后改 status 并确认消息；cron 扫长时间 pending 的记录重新入队兜底</li>
+<li>事务提交了日志里就一定有这条记录，不存在&quot;写库成功但消息没发&quot;的窗口</li>
+<li>CDC 会吐出这张表的所有变更（包括后面改成 sent 的更新），只取插入事件，否则会重复触发发送</li>
+<li>worker 侧：失败按指数退避重试，超过次数进死信队列</li>
+<li>单独的 outbox 表（同一个事务写业务表和 outbox 表，由 relay 转发到 MQ）是同一思路的通用写法：没有 CDC，或业务表不想带&quot;消息发没发&quot;的状态时才需要</li>
+</ul></div>
+<div class="block"><h3>2. 怎么尽可能不重复（特有：不重复打扰）</h3><div class="tbl wide"><table class="wl"><thead><tr>
+<th>重复的来源</th>
+<th>做法</th>
+</tr></thead><tbody>
+<tr><td>业务方超时重试，同一个通知提交两次</td><td>提交接口带 <code>idempotencyKey</code>，<code>UNIQUE (callerId, idempotencyKey)</code>，冲突就返回已有的 notificationId；key 按业务事件确定性生成（如 <code>bookingConfirmed:{bookingId}</code>），不能用随机数</td></tr>
+<tr><td>CDC 重放、cron 重新入队、MQ 重复投递</td><td>worker 发送前按 <code>(notificationId, channel)</code> 抢占，抢到才发</td></tr>
+<tr><td>已经发给供应商，记录结果前崩溃</td><td>供应商支持幂等键就带上；否则按类型取舍</td></tr>
+</tbody></table></div>
+<pre><code>- claim before sending (database)
+UPDATE notification SET status = sending
+WHERE id = notificationId AND channel = channel AND status = pending;
+(1 row -&gt; send; 0 rows -&gt; someone else is sending / already sent, skip)
+
+- claim before sending (redis, for mass sending)
+SET dedup:{notificationId}:{channel} 1 NX EX 86400
+(ok -&gt; send; fail -&gt; skip; send failed -&gt; DEL, otherwise the retry is blocked by itself)</code></pre>
+<div class="tbl"><table class="wl"><thead><tr>
+<th>剩下的缺口：发出去了但没记录上</th>
+<th>做法</th>
+<th>结果</th>
+<th>用于</th>
+</tr></thead><tbody>
+<tr><td>至少一次</td><td>状态停在 sending 超时后，cron 重新入队再发</td><td>可能重复，不会丢</td><td>事务类（验证码、订单确认、出票）</td></tr>
+<tr><td>至多一次</td><td>先标记再发送，结果不明确就不重试</td><td>可能丢，不会重复</td><td>营销类</td></tr>
+</tbody></table></div></div>
+<div class="block"><h3>3. 事务类怎么保证几秒内（延迟；特有：优先级隔离）</h3><ul class="prose">
+<li>事务类和营销类各用一个 topic，各有自己的消费者集群，互不抢资源</li>
+<li>两个集群调的是同一个供应商，共用对方的速率额度，所以供应商额度也要按类别分开（或两类用不同的供应商账号）</li>
+</ul></div>
+<div class="block"><h3>4. 群发怎么扛，供应商限流和故障怎么办（规模；特有：第三方渠道）</h3><ul class="prose">
+<li><b>群发怎么拆（fan-out）</b><ul>
+<li>接口只写一行群发任务，立刻返回</li>
+<li>fan-out worker 按游标分页读人群，每批 1000 人，每人生成一条发送任务投到营销 topic</li>
+<li>任务 id 用 <code>notificationId:userId</code>，确定性生成，重复生成能被幂等挡住</li>
+<li>每批处理完把游标写回群发任务那一行，崩溃后从游标继续</li>
+<li>队列是缓冲：入队可以很快，消费速度由供应商决定（500 万条、每秒 5000 条，积压约 17 分钟）</li>
+</ul></li>
+<li><b>供应商限流</b><ul>
+<li>每个供应商一个令牌桶，放在 Redis，所有 worker 共用；key 是 <code>quota:{provider}:{class}</code></li>
+<li>worker 发送前先取令牌，取不到就等，不确认消息</li>
+<li>额度按类别分开（比如 5000 条/秒里事务类留 1000）</li>
+<li>供应商返回&quot;请求过多&quot;：这条退避重试，同时调低令牌桶速率，之后再慢慢调回</li>
+</ul></li>
+<li><b>worker 怎么扩</b><ul>
+<li>按队列积压量自动扩缩，扩容上限按供应商额度算</li>
+</ul></li>
+</ul>
+<div class="tbl"><table class="wl"><thead><tr>
+<th>错误</th>
+<th>处理</th>
+</tr></thead><tbody>
+<tr><td>超时、5xx、请求过多</td><td>重试，指数退避加随机抖动</td></tr>
+<tr><td>设备 token 失效、号码无效、邮箱不存在</td><td>不重试；删掉这个 token 或标记无效</td></tr>
+<tr><td>重试用完</td><td>进死信队列</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li><b>熔断</b>：按供应商统计错误率，超过阈值断开一段时间，冷却后放少量请求试探</li>
+<li><b>切换</b>：短信、邮件接多家供应商，主的熔断后切到备的；App 推送没有替代渠道，留在队列里等恢复；重要的事务类通知可以跨渠道降级（推送发不出去改发短信）</li>
+<li><b>过期就丢</b>：消息带有效期（验证码 5 分钟后送到已经没用），积压恢复后直接丢弃</li>
+</ul></div>
+<div class="block"><h3>5. 用户偏好、限频、静默时段（特有：尊重偏好，限制条数）</h3><ul class="prose">
+<li><b>偏好</b><ul>
+<li><code>Preference: userId, channel, category, enabled</code>；事务类不提供关闭开关</li>
+<li>数据库是真相；Redis 缓存 <code>pref:{userId}</code>（Hash，field 是 <code>{channel}:{category}</code>）；改偏好先写库再删缓存，缓存带 TTL（Time To Live，存活时间）</li>
+<li>在 worker 发送前检查，不在入队时检查（群发会积压十几分钟，用户可能在这期间退订）</li>
+</ul></li>
+<li><b>限频</b>（例：营销类每人每渠道每天最多 3 条，事务类不计数）<ul>
+<li>Key：<code>freq:{userId}:{channel}:{yyyyMMdd}</code>，过期时间 1 天</li>
+<li>发送前用 Lua：当前值 <code>&gt;= 3</code> 就丢弃，否则 <code>INCR</code>；发送失败 <code>DECR</code> 退回</li>
+</ul></li>
+<li><b>静默时段</b>（例：营销类在用户当地时间 22:00 到 8:00 不发）<ul>
+<li>用户资料里存时区；处于静默时段就改成定时发送</li>
+<li>延迟短的用延迟消息；延迟几个小时的写回数据库带 <code>sendAt</code>，由定时扫描重新入队（同 Job Scheduler）</li>
+</ul></li>
+</ul>
+<pre><code>- order of checks in a worker (cheap / dropping checks first, state-changing ones last)
+1. expired?            -&gt; drop
+2. preference disabled -&gt; drop
+3. quiet hours         -&gt; reschedule
+4. frequency cap       -&gt; drop
+5. idempotent claim
+6. provider token (rate limit)
+7. send</code></pre></div>
+</section>
+<section class="part" id="event">
+<div class="part-head"><span class="num">6</span><h2>对应"事件驱动系统"</h2></div>
+<div class="block"><ul class="prose">
+<li>业务服务不直接调通知服务，而是发事件（如 <code>BookingConfirmed</code>）到 MQ，通知服务订阅后映射到模板</li>
+<li>会被追问的五点<ul>
+<li>事件和业务数据怎么保持一致：业务表的变更靠 CDC 发出，或用 outbox</li>
+<li>消费者幂等：同深入第 2 条</li>
+<li>重试和死信队列：同深入第 4 条</li>
+<li>顺序：同一个订单的事件按 <code>bookingId</code> 分区，保证同一订单内有序</li>
+<li>事件结构演进：只加字段，带版本号</li>
+</ul></li>
+</ul></div>
+</section>
+<section class="part" id="links">
+<div class="part-head"><span class="num">7</span><h2>和其他题的联系</h2></div>
+<div class="block"><ul class="prose">
+<li>&quot;数据库是真相，队列里的东西丢了要能补回&quot;：同 Job Scheduler 的 reconciler、秒杀里&quot;Redis 只是过滤&quot;</li>
+<li>&quot;至少一次加幂等&quot;：同 Job Scheduler、支付回调的条件更新</li>
+<li>酒店预订的订单确认、支付成功，是这套系统的上游事件</li>
+</ul></div>
+</section>
+<footer>相关：<a href="../jobScheduler/jobScheduler.html">Job Scheduler</a>、<a href="../hotelbooking/hotelbooking.html">Hotel Booking</a>、<a href="../flashsale/flashsale.html">Flash Sale</a>。规模数字按 1000 万日活假设；供应商的限流、幂等、推送渠道行为凭记忆，未查证。本题没有 excalidraw 图。</footer>
+</main>
+</div>
+</div>
+</body>
+</html>

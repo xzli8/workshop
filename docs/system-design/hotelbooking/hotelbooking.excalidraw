@@ -1,0 +1,2496 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "appState": {
+    "gridSize": 20,
+    "gridStep": 5,
+    "gridModeEnabled": false,
+    "viewBackgroundColor": "#ffffff",
+    "lockedMultiSelections": {}
+  },
+  "files": {},
+  "elements": [
+    {
+      "id": "hb0RequirementsText01",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 1299.5,
+      "height": 1600.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 1629526499,
+      "version": 1,
+      "versionNonce": 1730483699,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1793600000000,
+      "created": 1793600000000,
+      "link": null,
+      "locked": false,
+      "text": "Hotel Booking\n\nProblem\n- hotels publish room types and the number of rooms for sale on each date\n- users search hotels by city + check-in / check-out dates, view room types with price and availability\n- users book one room type for several nights and pay\n- a booking may span several nights: no overbooking on any night\n- search and booking stay available during holiday peaks\n\nClarifications\n- inventory is owned by the platform (hotels maintain count + price per room type per date), no external supplier\n- one booking = one hotel, one room type, N rooms, M nights\n- reserve first, pay within 10 min, unpaid -> released\n- search: city + dates, sort by price, only hotels available for all the nights\n- 1M hotels, 10M DAU, search : booking ~ 100 : 1\n\nFunctional requirements\n- search hotels (city + dates, available for all nights, sort by price)\n- view hotel (room types with price and availability for the dates)\n- book rooms (reserve N rooms of one room type for the dates, held 10 min; pay to confirm)\nOut of scope: cancel / refund / change, reviews, recommendation, hotel admin, external suppliers\n\nNon-functional requirements\n- CAP: consistent for booking (no overbooking on any night)\n       available for searching & viewing (eventually consistent, < 1m; re-check when booking)\n- latency: search < 200ms, booking < 1s\n- scale: 1M hotels, 10M DAU (read >> write)\n    search: 10^7 * 10 / 10^5 = 10^3 qps (peak 10^4)\n    booking: 10^7 * 0.1 / 10^5 = 10 /s (peak 100 /s)\n    inventory: 10^6 hotels * 10 room types * 365 days = 3.65 * 10^9 rows / year\n- specific: multi-night atomicity (all nights reserved or none)\n            unpaid reservation is released automatically\n            idempotent (retry must not create 2 bookings, duplicate payment callback must not charge twice)\n\nCore entities\n- User\n- Hotel\n- RoomType\n- Inventory\n- Booking\n\nAPI\n- search hotels\nGET /hotels/search?city={city}&checkIn={date}&checkOut={date}&rooms={n}\n&sort=PRICE&pageSize={pageSize}&cursor={cursor} -> Partial<Hotel>[]\n\n- view hotel\nGET /hotels/:hotelId?checkIn={date}&checkOut={date}&rooms={n} -> Hotel, RoomType[] (price, available)\n\n- book rooms\nPOST /bookings -> bookingId | no availability\nHeader: JWT | session (userId), Idempotency-Key\nBody: {\n    roomTypeId,\n    checkIn,\n    checkOut,\n    rooms\n}\n\nPOST /bookings/:bookingId/pay -> 200 OK\nHeader: JWT | session (userId)\nBody: {\n    paymentIntent\n}",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Hotel Booking\n\nProblem\n- hotels publish room types and the number of rooms for sale on each date\n- users search hotels by city + check-in / check-out dates, view room types with price and availability\n- users book one room type for several nights and pay\n- a booking may span several nights: no overbooking on any night\n- search and booking stay available during holiday peaks\n\nClarifications\n- inventory is owned by the platform (hotels maintain count + price per room type per date), no external supplier\n- one booking = one hotel, one room type, N rooms, M nights\n- reserve first, pay within 10 min, unpaid -> released\n- search: city + dates, sort by price, only hotels available for all the nights\n- 1M hotels, 10M DAU, search : booking ~ 100 : 1\n\nFunctional requirements\n- search hotels (city + dates, available for all nights, sort by price)\n- view hotel (room types with price and availability for the dates)\n- book rooms (reserve N rooms of one room type for the dates, held 10 min; pay to confirm)\nOut of scope: cancel / refund / change, reviews, recommendation, hotel admin, external suppliers\n\nNon-functional requirements\n- CAP: consistent for booking (no overbooking on any night)\n       available for searching & viewing (eventually consistent, < 1m; re-check when booking)\n- latency: search < 200ms, booking < 1s\n- scale: 1M hotels, 10M DAU (read >> write)\n    search: 10^7 * 10 / 10^5 = 10^3 qps (peak 10^4)\n    booking: 10^7 * 0.1 / 10^5 = 10 /s (peak 100 /s)\n    inventory: 10^6 hotels * 10 room types * 365 days = 3.65 * 10^9 rows / year\n- specific: multi-night atomicity (all nights reserved or none)\n            unpaid reservation is released automatically\n            idempotent (retry must not create 2 bookings, duplicate payment callback must not charge twice)\n\nCore entities\n- User\n- Hotel\n- RoomType\n- Inventory\n- Booking\n\nAPI\n- search hotels\nGET /hotels/search?city={city}&checkIn={date}&checkOut={date}&rooms={n}\n&sort=PRICE&pageSize={pageSize}&cursor={cursor} -> Partial<Hotel>[]\n\n- view hotel\nGET /hotels/:hotelId?checkIn={date}&checkOut={date}&rooms={n} -> Hotel, RoomType[] (price, available)\n\n- book rooms\nPOST /bookings -> bookingId | no availability\nHeader: JWT | session (userId), Idempotency-Key\nBody: {\n    roomTypeId,\n    checkIn,\n    checkOut,\n    rooms\n}\n\nPOST /bookings/:bookingId/pay -> 200 OK\nHeader: JWT | session (userId)\nBody: {\n    paymentIntent\n}",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbxnyIvr51bJROXM8kCH",
+      "type": "rectangle",
+      "x": 1450,
+      "y": 340,
+      "width": 100,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1909428964,
+      "version": 1,
+      "versionNonce": 60455817,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbEdTv165jVQ1WekRMn3"
+        },
+        {
+          "id": "hb8dh8xkIUvjIaon3q2c",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbEdTv165jVQ1WekRMn3",
+      "type": "text",
+      "x": 1467.0,
+      "y": 357.5,
+      "width": 66.0,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 883160146,
+      "version": 1,
+      "versionNonce": 151653890,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Client",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbxnyIvr51bJROXM8kCH",
+      "originalText": "Client",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbbNgBdDlNamtNzaIgKa",
+      "type": "rectangle",
+      "x": 1690,
+      "y": 150,
+      "width": 150,
+      "height": 440,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a3",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 368233842,
+      "version": 1,
+      "versionNonce": 2036099796,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "hb8dh8xkIUvjIaon3q2c",
+          "type": "arrow"
+        },
+        {
+          "id": "hbYfElZxlJTugze8MOnJ",
+          "type": "arrow"
+        },
+        {
+          "id": "hbNFzK2gISqBPqNaVz1Y",
+          "type": "arrow"
+        },
+        {
+          "id": "hbylgjgtHkA9c4mbpWTY",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbBjUboShfABpBYKhqXC",
+      "type": "text",
+      "x": 1702,
+      "y": 295,
+      "width": 132.0,
+      "height": 150.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 490919953,
+      "version": 1,
+      "versionNonce": 353592362,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "APIGateway\n\n- routing\n- auth\n- rate limit\n...",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "APIGateway\n\n- routing\n- auth\n- rate limit\n...",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hb6R2aHyaHqbL6NvIYJv",
+      "type": "rectangle",
+      "x": 2010,
+      "y": 160,
+      "width": 190,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a5",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1953042883,
+      "version": 1,
+      "versionNonce": 937570883,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbG96do7jorVFLY9wlb6"
+        },
+        {
+          "id": "hbYfElZxlJTugze8MOnJ",
+          "type": "arrow"
+        },
+        {
+          "id": "hbHjIRVwYyoYILzl1Eog",
+          "type": "arrow"
+        },
+        {
+          "id": "hbfqEU2GLILaPUffrKzD",
+          "type": "arrow"
+        },
+        {
+          "id": "hbvBZdxYrhI5BC1wocNi",
+          "type": "arrow"
+        },
+        {
+          "id": "hbtIrlD4kNkU8Zg176w9",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbG96do7jorVFLY9wlb6",
+      "type": "text",
+      "x": 2066.5,
+      "y": 165.0,
+      "width": 77.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1645121549,
+      "version": 1,
+      "versionNonce": 718375185,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Search\nservice",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hb6R2aHyaHqbL6NvIYJv",
+      "originalText": "Search\nservice",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbS23eQP1ApEh0Eply3Y",
+      "type": "rectangle",
+      "x": 2010,
+      "y": 310,
+      "width": 190,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a7",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1911596865,
+      "version": 1,
+      "versionNonce": 398635873,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbM1oOVC24GTZCmxTyID"
+        },
+        {
+          "id": "hbNFzK2gISqBPqNaVz1Y",
+          "type": "arrow"
+        },
+        {
+          "id": "hbiny8gx7iwJG7zqb5r5",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbM1oOVC24GTZCmxTyID",
+      "type": "text",
+      "x": 2066.5,
+      "y": 315.0,
+      "width": 77.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 393650873,
+      "version": 1,
+      "versionNonce": 444543938,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Hotel\nservice",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbS23eQP1ApEh0Eply3Y",
+      "originalText": "Hotel\nservice",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbZXfAiYZqFG6QAv0SmL",
+      "type": "rectangle",
+      "x": 2010,
+      "y": 460,
+      "width": 190,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a9",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1780088058,
+      "version": 1,
+      "versionNonce": 709040604,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbvdipQ4izrvelFYIRQJ"
+        },
+        {
+          "id": "hbylgjgtHkA9c4mbpWTY",
+          "type": "arrow"
+        },
+        {
+          "id": "hbzxe2WGHYaQef0uwCwl",
+          "type": "arrow"
+        },
+        {
+          "id": "hbe189o0MfbyWZvQ0sV5",
+          "type": "arrow"
+        },
+        {
+          "id": "hbIgjd2rADJpro79A8qb",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbvdipQ4izrvelFYIRQJ",
+      "type": "text",
+      "x": 2066.5,
+      "y": 465.0,
+      "width": 77.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 221259740,
+      "version": 1,
+      "versionNonce": 1223453391,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Booking\nservice",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbZXfAiYZqFG6QAv0SmL",
+      "originalText": "Booking\nservice",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hb61e8LzZkrRFAyg5LZi",
+      "type": "ellipse",
+      "x": 2380,
+      "y": 285,
+      "width": 230,
+      "height": 110,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aB",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 488071809,
+      "version": 1,
+      "versionNonce": 1009663428,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbuZzUpSjH0LO1oz9ltP"
+        },
+        {
+          "id": "hbHjIRVwYyoYILzl1Eog",
+          "type": "arrow"
+        },
+        {
+          "id": "hbiny8gx7iwJG7zqb5r5",
+          "type": "arrow"
+        },
+        {
+          "id": "hbzxe2WGHYaQef0uwCwl",
+          "type": "arrow"
+        },
+        {
+          "id": "hbBrDV3lgv9Gx0cpOm2a",
+          "type": "arrow"
+        },
+        {
+          "id": "hb7WRM4DhWOLnp6jF9Ne",
+          "type": "arrow"
+        },
+        {
+          "id": "hbIwJfruC7TCpLSPo3Zj",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbuZzUpSjH0LO1oz9ltP",
+      "type": "text",
+      "x": 2429.0,
+      "y": 315.0,
+      "width": 132.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 874414949,
+      "version": 1,
+      "versionNonce": 129624681,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Database\n(postgresql)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hb61e8LzZkrRFAyg5LZi",
+      "originalText": "Database\n(postgresql)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbBfSlRz5QiHUciYkZBX",
+      "type": "rectangle",
+      "x": 2395,
+      "y": 90,
+      "width": 200,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aD",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1279017808,
+      "version": 1,
+      "versionNonce": 1139996532,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbv5Eu3tuVOn1hTcQIhK"
+        },
+        {
+          "id": "hbBrDV3lgv9Gx0cpOm2a",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbv5Eu3tuVOn1hTcQIhK",
+      "type": "text",
+      "x": 2418.0,
+      "y": 95.0,
+      "width": 154.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1749609844,
+      "version": 1,
+      "versionNonce": 1500576403,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Hotel admin\n(out of scope)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbBfSlRz5QiHUciYkZBX",
+      "originalText": "Hotel admin\n(out of scope)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbpJHzxLAO2QuqgUmZuG",
+      "type": "rectangle",
+      "x": 2010,
+      "y": 630,
+      "width": 190,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aF",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1194301150,
+      "version": 1,
+      "versionNonce": 382630060,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbODvGs9WN7dT7HanS0s"
+        },
+        {
+          "id": "hbe189o0MfbyWZvQ0sV5",
+          "type": "arrow"
+        },
+        {
+          "id": "hbIgjd2rADJpro79A8qb",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbODvGs9WN7dT7HanS0s",
+      "type": "text",
+      "x": 2044.5,
+      "y": 635.0,
+      "width": 121.00000000000001,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 159097423,
+      "version": 1,
+      "versionNonce": 1113569349,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "3rd payment\n(stripe)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbpJHzxLAO2QuqgUmZuG",
+      "originalText": "3rd payment\n(stripe)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbos7FmaeU2Qp5HCNa9d",
+      "type": "rectangle",
+      "x": 2430,
+      "y": 490,
+      "width": 130,
+      "height": 45,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aH",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 388153361,
+      "version": 1,
+      "versionNonce": 774573239,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hblWPdhNI5dwifcA27wl"
+        },
+        {
+          "id": "hb7WRM4DhWOLnp6jF9Ne",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hblWPdhNI5dwifcA27wl",
+      "type": "text",
+      "x": 2473.0,
+      "y": 500.0,
+      "width": 44.0,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 784270869,
+      "version": 1,
+      "versionNonce": 82033488,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Cron",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbos7FmaeU2Qp5HCNa9d",
+      "originalText": "Cron",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hb8dh8xkIUvjIaon3q2c",
+      "type": "arrow",
+      "x": 1550,
+      "y": 370,
+      "width": 140,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 439850222,
+      "version": 1,
+      "versionNonce": 1403849246,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hb18M5AsDDzRKmdEYbsy"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          140,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbxnyIvr51bJROXM8kCH",
+        "mode": "orbit",
+        "fixedPoint": [
+          1,
+          0.5
+        ]
+      },
+      "endBinding": {
+        "elementId": "hbbNgBdDlNamtNzaIgKa",
+        "mode": "orbit",
+        "fixedPoint": [
+          0,
+          0.5
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hb18M5AsDDzRKmdEYbsy",
+      "type": "text",
+      "x": 1603.5,
+      "y": 357.5,
+      "width": 33.0,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 1872783446,
+      "version": 1,
+      "versionNonce": 1554373054,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "CDN",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hb8dh8xkIUvjIaon3q2c",
+      "originalText": "CDN",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbYfElZxlJTugze8MOnJ",
+      "type": "arrow",
+      "x": 1840,
+      "y": 190,
+      "width": 170,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aL",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 169718356,
+      "version": 1,
+      "versionNonce": 2111162875,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbPMkDmfYADKQR32KlRU"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          170,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbbNgBdDlNamtNzaIgKa",
+        "mode": "orbit",
+        "fixedPoint": [
+          1,
+          0.09090909090909091
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb6R2aHyaHqbL6NvIYJv",
+        "mode": "orbit",
+        "fixedPoint": [
+          0,
+          0.5
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbPMkDmfYADKQR32KlRU",
+      "type": "text",
+      "x": 1892.0,
+      "y": 177.5,
+      "width": 66.0,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 688428731,
+      "version": 1,
+      "versionNonce": 1779687134,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "search",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbYfElZxlJTugze8MOnJ",
+      "originalText": "search",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbNFzK2gISqBPqNaVz1Y",
+      "type": "arrow",
+      "x": 1840,
+      "y": 340,
+      "width": 170,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aN",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1836734653,
+      "version": 1,
+      "versionNonce": 780397395,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbwSCgnR4Tr0PeOG3l2Q"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          170,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbbNgBdDlNamtNzaIgKa",
+        "mode": "orbit",
+        "fixedPoint": [
+          1,
+          0.4318181818181818
+        ]
+      },
+      "endBinding": {
+        "elementId": "hbS23eQP1ApEh0Eply3Y",
+        "mode": "orbit",
+        "fixedPoint": [
+          0,
+          0.5
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbwSCgnR4Tr0PeOG3l2Q",
+      "type": "text",
+      "x": 1903.0,
+      "y": 327.5,
+      "width": 44.0,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 1677341029,
+      "version": 1,
+      "versionNonce": 1504318285,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "view",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbNFzK2gISqBPqNaVz1Y",
+      "originalText": "view",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbylgjgtHkA9c4mbpWTY",
+      "type": "arrow",
+      "x": 1840,
+      "y": 490,
+      "width": 170,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aP",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 521129254,
+      "version": 1,
+      "versionNonce": 290337684,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbRUh9fpJ7d1mXcDYfCs"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          170,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbbNgBdDlNamtNzaIgKa",
+        "mode": "orbit",
+        "fixedPoint": [
+          1,
+          0.7727272727272727
+        ]
+      },
+      "endBinding": {
+        "elementId": "hbZXfAiYZqFG6QAv0SmL",
+        "mode": "orbit",
+        "fixedPoint": [
+          0,
+          0.5
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbRUh9fpJ7d1mXcDYfCs",
+      "type": "text",
+      "x": 1886.5,
+      "y": 465.0,
+      "width": 77.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": null,
+      "seed": 1491165854,
+      "version": 1,
+      "versionNonce": 1340803179,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "reserve\npay",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbylgjgtHkA9c4mbpWTY",
+      "originalText": "reserve\npay",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbHjIRVwYyoYILzl1Eog",
+      "type": "arrow",
+      "x": 2200,
+      "y": 190,
+      "width": 215,
+      "height": 110,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aR",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 657410631,
+      "version": 1,
+      "versionNonce": 271962281,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          215,
+          110
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hb6R2aHyaHqbL6NvIYJv",
+        "mode": "orbit",
+        "fixedPoint": [
+          1,
+          0.5
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb61e8LzZkrRFAyg5LZi",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.15217391304347827,
+          0.13636363636363635
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbiny8gx7iwJG7zqb5r5",
+      "type": "arrow",
+      "x": 2200,
+      "y": 340,
+      "width": 180,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aS",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 145181498,
+      "version": 1,
+      "versionNonce": 2048131015,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          180,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbS23eQP1ApEh0Eply3Y",
+        "mode": "orbit",
+        "fixedPoint": [
+          1,
+          0.5
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb61e8LzZkrRFAyg5LZi",
+        "mode": "orbit",
+        "fixedPoint": [
+          0,
+          0.5
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbzxe2WGHYaQef0uwCwl",
+      "type": "arrow",
+      "x": 2200,
+      "y": 490,
+      "width": 215,
+      "height": 110,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aT",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 304318264,
+      "version": 1,
+      "versionNonce": 565590264,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          215,
+          -110
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbZXfAiYZqFG6QAv0SmL",
+        "mode": "orbit",
+        "fixedPoint": [
+          1,
+          0.5
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb61e8LzZkrRFAyg5LZi",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.15217391304347827,
+          0.8636363636363636
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbBrDV3lgv9Gx0cpOm2a",
+      "type": "arrow",
+      "x": 2495,
+      "y": 150,
+      "width": 0,
+      "height": 135,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aU",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1809360164,
+      "version": 1,
+      "versionNonce": 196704747,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          135
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbBfSlRz5QiHUciYkZBX",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.5,
+          1
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb61e8LzZkrRFAyg5LZi",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.5,
+          0
+        ]
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbe189o0MfbyWZvQ0sV5",
+      "type": "arrow",
+      "x": 2060,
+      "y": 520,
+      "width": 0,
+      "height": 110,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aV",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1960631518,
+      "version": 1,
+      "versionNonce": 1400883991,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          110
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbZXfAiYZqFG6QAv0SmL",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.2631578947368421,
+          1
+        ]
+      },
+      "endBinding": {
+        "elementId": "hbpJHzxLAO2QuqgUmZuG",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.2631578947368421,
+          0
+        ]
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbIgjd2rADJpro79A8qb",
+      "type": "arrow",
+      "x": 2150,
+      "y": 630,
+      "width": 0,
+      "height": 110,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aW",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 476533437,
+      "version": 1,
+      "versionNonce": 1838045507,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbmWCpAXhYfbcxvpDr4H"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -110
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbpJHzxLAO2QuqgUmZuG",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.7368421052631579,
+          0
+        ]
+      },
+      "endBinding": {
+        "elementId": "hbZXfAiYZqFG6QAv0SmL",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.7368421052631579,
+          1
+        ]
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbmWCpAXhYfbcxvpDr4H",
+      "type": "text",
+      "x": 2106.0,
+      "y": 562.5,
+      "width": 88.0,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aX",
+      "roundness": null,
+      "seed": 425041133,
+      "version": 1,
+      "versionNonce": 548159843,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "callback",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbIgjd2rADJpro79A8qb",
+      "originalText": "callback",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hb7WRM4DhWOLnp6jF9Ne",
+      "type": "arrow",
+      "x": 2495,
+      "y": 490,
+      "width": 0,
+      "height": 95,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aY",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 1825978716,
+      "version": 1,
+      "versionNonce": 1973526023,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -95
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hbos7FmaeU2Qp5HCNa9d",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.5,
+          0
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb61e8LzZkrRFAyg5LZi",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.5,
+          1
+        ]
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbDAZZoFL2ab6n8lt94Z",
+      "type": "text",
+      "x": 2575,
+      "y": 495,
+      "width": 132.0,
+      "height": 40.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aZ",
+      "roundness": null,
+      "seed": 1600863005,
+      "version": 1,
+      "versionNonce": 134913211,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "release expired\nreservations",
+      "fontSize": 16,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "release expired\nreservations",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbm2Sq3AxuGMlDTjnhLJ",
+      "type": "text",
+      "x": 2680,
+      "y": 100,
+      "width": 66.0,
+      "height": 125.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aa",
+      "roundness": null,
+      "seed": 397120807,
+      "version": 1,
+      "versionNonce": 1838312854,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Hotel\n- id\n- name\n- city\n- ...",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Hotel\n- id\n- name\n- city\n- ...",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbwUoo6PYgOOfk1Baufy",
+      "type": "text",
+      "x": 2790,
+      "y": 100,
+      "width": 99.00000000000001,
+      "height": 125.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ab",
+      "roundness": null,
+      "seed": 291374722,
+      "version": 1,
+      "versionNonce": 101832761,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "RoomType\n- id\n- hotelId\n- name\n- ...",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "RoomType\n- id\n- hotelId\n- name\n- ...",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hb2sxnLi96skgnfeszLy",
+      "type": "text",
+      "x": 2940,
+      "y": 100,
+      "width": 253,
+      "height": 175.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ac",
+      "roundness": null,
+      "seed": 1682352062,
+      "version": 1,
+      "versionNonce": 617565136,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Inventory\n- roomTypeId\n- date\n- hotelId\n- available\n- price\n- PK (roomTypeId, date)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Inventory\n- roomTypeId\n- date\n- hotelId\n- available\n- price\n- PK (roomTypeId, date)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbQJ8XHXYycepdadeyWP",
+      "type": "text",
+      "x": 3240,
+      "y": 100,
+      "width": 429.00000000000006,
+      "height": 225.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ad",
+      "roundness": null,
+      "seed": 763881063,
+      "version": 1,
+      "versionNonce": 1154387092,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Booking\n- id\n- userId\n- roomTypeId\n- checkIn, checkOut, rooms\n- status: pending | confirmed | expired\n- expireAt\n- idempotencyKey\n- UNIQUE (userId, idempotencyKey)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Booking\n- id\n- userId\n- roomTypeId\n- checkIn, checkOut, rooms\n- status: pending | confirmed | expired\n- expireAt\n- idempotencyKey\n- UNIQUE (userId, idempotencyKey)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbPkLk9q0vLoJZ5uVUMj",
+      "type": "text",
+      "x": 2680,
+      "y": 380,
+      "width": 1067,
+      "height": 1625.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ae",
+      "roundness": null,
+      "seed": 234222776,
+      "version": 1,
+      "versionNonce": 1774649672,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "- search\nSELECT hotelId, roomTypeId, SUM(price) AS total\nFROM inventory JOIN roomType JOIN hotel\nWHERE city = city AND date >= checkIn AND date < checkOut AND available >= rooms\nGROUP BY hotelId, roomTypeId\nHAVING COUNT(*) = nights          (available on every night)\nORDER BY total LIMIT pageSize     (keep the cheapest room type per hotel)\n\n- view\nSELECT roomTypeId, SUM(price) AS total, MIN(available) AS available\nFROM inventory\nWHERE roomTypeId IN (room types of the hotel) AND date >= checkIn AND date < checkOut\nGROUP BY roomTypeId               (bookable rooms = min available over the nights)\n\n- reserve\nBEGIN;\nSELECT ... FROM inventory\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut\nORDER BY date FOR UPDATE;          (lock in date order -> no deadlock between overlapping stays)\nUPDATE inventory SET available = available - rooms\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut AND available >= rooms;\n(rows updated != nights -> ROLLBACK, no availability)\nINSERT INTO booking (..., status, expireAt, idempotencyKey)\nVALUES (..., pending, now + 10 min, key);\n(unique violation -> ROLLBACK, return the existing bookingId)\nCOMMIT;\n\n- pay (callback)\nUPDATE booking SET status = confirmed\nWHERE id = bookingId AND status = pending;\n(0 rows updated -> read status: confirmed -> duplicate callback, ignore; expired -> refund)\n\n- release (cron, every minute)\nSELECT id, roomTypeId, checkIn, checkOut, rooms FROM booking\nWHERE status = pending AND expireAt < now LIMIT 1000;   (index: status, expireAt)\n\nfor each booking:\nBEGIN;\nUPDATE booking SET status = expired\nWHERE id = bookingId AND status = pending;\n(0 rows updated -> just paid -> skip)\nUPDATE inventory SET available = available + rooms\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut;\nCOMMIT;\n\n- reserve (lazy release, deep dive 4; inventory.available = total - confirmed)\nBEGIN;\nSELECT date, available FROM inventory\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut\nORDER BY date FOR UPDATE;\nSELECT checkIn, checkOut, rooms FROM booking\nWHERE roomTypeId = roomTypeId AND status = pending AND expireAt > now\nAND checkIn < :checkOut AND checkOut > :checkIn;       (live reservations overlapping this stay)\n(for each night: held = sum of rooms covering it; any night available - held < rooms -> ROLLBACK)\nINSERT INTO booking (..., status, expireAt) VALUES (..., pending, now + 10 min);\nCOMMIT;\n\n- pay (lazy release)\nBEGIN;\nUPDATE booking SET status = confirmed\nWHERE id = bookingId AND status = pending AND expireAt > now;\n(0 rows updated -> read status: confirmed -> duplicate callback, ignore; else expired -> refund)\nUPDATE inventory SET available = available - rooms\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut AND available >= rooms;\nCOMMIT;",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "- search\nSELECT hotelId, roomTypeId, SUM(price) AS total\nFROM inventory JOIN roomType JOIN hotel\nWHERE city = city AND date >= checkIn AND date < checkOut AND available >= rooms\nGROUP BY hotelId, roomTypeId\nHAVING COUNT(*) = nights          (available on every night)\nORDER BY total LIMIT pageSize     (keep the cheapest room type per hotel)\n\n- view\nSELECT roomTypeId, SUM(price) AS total, MIN(available) AS available\nFROM inventory\nWHERE roomTypeId IN (room types of the hotel) AND date >= checkIn AND date < checkOut\nGROUP BY roomTypeId               (bookable rooms = min available over the nights)\n\n- reserve\nBEGIN;\nSELECT ... FROM inventory\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut\nORDER BY date FOR UPDATE;          (lock in date order -> no deadlock between overlapping stays)\nUPDATE inventory SET available = available - rooms\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut AND available >= rooms;\n(rows updated != nights -> ROLLBACK, no availability)\nINSERT INTO booking (..., status, expireAt, idempotencyKey)\nVALUES (..., pending, now + 10 min, key);\n(unique violation -> ROLLBACK, return the existing bookingId)\nCOMMIT;\n\n- pay (callback)\nUPDATE booking SET status = confirmed\nWHERE id = bookingId AND status = pending;\n(0 rows updated -> read status: confirmed -> duplicate callback, ignore; expired -> refund)\n\n- release (cron, every minute)\nSELECT id, roomTypeId, checkIn, checkOut, rooms FROM booking\nWHERE status = pending AND expireAt < now LIMIT 1000;   (index: status, expireAt)\n\nfor each booking:\nBEGIN;\nUPDATE booking SET status = expired\nWHERE id = bookingId AND status = pending;\n(0 rows updated -> just paid -> skip)\nUPDATE inventory SET available = available + rooms\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut;\nCOMMIT;\n\n- reserve (lazy release, deep dive 4; inventory.available = total - confirmed)\nBEGIN;\nSELECT date, available FROM inventory\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut\nORDER BY date FOR UPDATE;\nSELECT checkIn, checkOut, rooms FROM booking\nWHERE roomTypeId = roomTypeId AND status = pending AND expireAt > now\nAND checkIn < :checkOut AND checkOut > :checkIn;       (live reservations overlapping this stay)\n(for each night: held = sum of rooms covering it; any night available - held < rooms -> ROLLBACK)\nINSERT INTO booking (..., status, expireAt) VALUES (..., pending, now + 10 min);\nCOMMIT;\n\n- pay (lazy release)\nBEGIN;\nUPDATE booking SET status = confirmed\nWHERE id = bookingId AND status = pending AND expireAt > now;\n(0 rows updated -> read status: confirmed -> duplicate callback, ignore; else expired -> refund)\nUPDATE inventory SET available = available - rooms\nWHERE roomTypeId = roomTypeId AND date >= checkIn AND date < checkOut AND available >= rooms;\nCOMMIT;",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hb0U7mP9h28y7YEjm89l",
+      "type": "ellipse",
+      "x": 2150,
+      "y": -20,
+      "width": 210,
+      "height": 85,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "af",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 142230573,
+      "version": 1,
+      "versionNonce": 260349336,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hb8EYkSXQDb571nyuPLC"
+        },
+        {
+          "id": "hbfqEU2GLILaPUffrKzD",
+          "type": "arrow"
+        },
+        {
+          "id": "hbIwJfruC7TCpLSPo3Zj",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hb8EYkSXQDb571nyuPLC",
+      "type": "text",
+      "x": 2183.5,
+      "y": -2.5,
+      "width": 143.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ag",
+      "roundness": null,
+      "seed": 884452692,
+      "version": 1,
+      "versionNonce": 1418668118,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "ES\n(open search)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hb0U7mP9h28y7YEjm89l",
+      "originalText": "ES\n(open search)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbPNczFDkDQbgZ3z3rBM",
+      "type": "ellipse",
+      "x": 1880,
+      "y": 10,
+      "width": 170,
+      "height": 80,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ah",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 578706407,
+      "version": 1,
+      "versionNonce": 875562630,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hb9roO15lXtSfpDDoRkN"
+        },
+        {
+          "id": "hbvBZdxYrhI5BC1wocNi",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hb9roO15lXtSfpDDoRkN",
+      "type": "text",
+      "x": 1888.0,
+      "y": 25.0,
+      "width": 154.0,
+      "height": 50.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ai",
+      "roundness": null,
+      "seed": 832415692,
+      "version": 1,
+      "versionNonce": 1420106115,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Redis\n(search cache)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbPNczFDkDQbgZ3z3rBM",
+      "originalText": "Redis\n(search cache)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbfqEU2GLILaPUffrKzD",
+      "type": "arrow",
+      "x": 2140,
+      "y": 160,
+      "width": 90,
+      "height": 95,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aj",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 409339221,
+      "version": 1,
+      "versionNonce": 1315604870,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          90,
+          -95
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hb6R2aHyaHqbL6NvIYJv",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.6842105263157895,
+          0
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb0U7mP9h28y7YEjm89l",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.38095238095238093,
+          1
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbvBZdxYrhI5BC1wocNi",
+      "type": "arrow",
+      "x": 2060,
+      "y": 160,
+      "width": 70,
+      "height": 70,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ak",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 410793020,
+      "version": 1,
+      "versionNonce": 1714431852,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -70,
+          -70
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hb6R2aHyaHqbL6NvIYJv",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.2631578947368421,
+          0
+        ]
+      },
+      "endBinding": {
+        "elementId": "hbPNczFDkDQbgZ3z3rBM",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.6470588235294118,
+          1
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hbIwJfruC7TCpLSPo3Zj",
+      "type": "arrow",
+      "x": 2450,
+      "y": 292,
+      "width": 105,
+      "height": 242,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "al",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 506966360,
+      "version": 1,
+      "versionNonce": 1149729522,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hb6te7zCCLAjs9U3VdoW"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -105,
+          -242
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hb61e8LzZkrRFAyg5LZi",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.30434782608695654,
+          0.06363636363636363
+        ]
+      },
+      "endBinding": {
+        "elementId": "hb0U7mP9h28y7YEjm89l",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.9285714285714286,
+          0.8235294117647058
+        ]
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    },
+    {
+      "id": "hb6te7zCCLAjs9U3VdoW",
+      "type": "text",
+      "x": 2381.0,
+      "y": 158.5,
+      "width": 33.0,
+      "height": 25.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "am",
+      "roundness": null,
+      "seed": 1194007561,
+      "version": 1,
+      "versionNonce": 1599447688,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "CDC",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbIwJfruC7TCpLSPo3Zj",
+      "originalText": "CDC",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbdVeb2s7V8pkciVrn1G",
+      "type": "text",
+      "x": 1450,
+      "y": 770,
+      "width": 1386,
+      "height": 1450.0,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "an",
+      "roundness": null,
+      "seed": 2103478978,
+      "version": 1,
+      "versionNonce": 2018102220,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Deep dive\n\n1. How to ensure no overbooking on any night? (CAP: consistency for booking; specific: multi-night atomicity)\n- database CAS on N inventory rows in one transaction (available >= rooms), rows updated != nights -> ROLLBACK\n- lock rows in date order (SELECT ... ORDER BY date FOR UPDATE, then UPDATE) -> no deadlock between overlapping stays\n- peak 100 bookings/s spread over many room types -> low contention, database CAS is enough (0 ~ 10k), no redis gate\n- availability in search / view is display only, reserve always re-checks\n\n2. How to search in < 200ms? (latency; CAP: availability for searching)\n- database query: scans (hotels in city * room types * nights) rows + group by, competes with booking writes -> slow\n- ES + CDC: one doc per (roomTypeId, date) with hotelId, city, price, available (routing by city)\n  filter city + dates + available >= rooms -> group by roomTypeId (count = nights, sum price) -> sort by total\n  -> off the primary, stale < 1m is OK; still aggregates (hotels * room types * nights) docs per query\n- in-memory availability service + CDC (same split as ctrip hotel query service / meituan room status service:\n  retrieve candidates first, then compute dynamic data from memory)\n  city -> hotelId[], hotelId -> roomTypeId[], roomTypeId -> price[365], available[365] (index = day offset)\n  per room type: every night available >= rooms, total = sum(price) -> cheapest room type per hotel -> sort\n  -> array reads only, no index query; ~22GB (10M room types * 365 days * 6B) -> partition by city; reload on restart\n  ES then only holds static hotel info (keyword / geo / filters) to produce candidates\n- + cache results in redis, key (city, checkIn, checkOut, rooms, sort, page), TTL 1 min -> hot queries in holiday peaks\n\n3. How to store 3.65B inventory rows and scale reads? (scale)\n- partition inventory by date (month), drop past partitions, keep 1 year ahead\n  -> bounded at ~3.65B rows (~180GB at 50B/row)\n- shard inventory + booking by hotelId when one node is not enough\n  (a booking touches one hotel -> single-shard transaction)\n- search never scatters over shards: it goes to ES (deep dive 2); view / reserve route by hotelId\n- view: hotel static info from cache (redis / CDN), availability from read replica\n\n4. How to release unpaid reservations? (specific: auto release)\n- booking status + cron -> stale (cron's period)\n- booking status + delay message (MQ, 10 min) -> on time; one more component\n- booking status + expireAt (lazy): no release job, inventory deducted at pay,\n  reserve sums live pending bookings overlapping each night (available - held >= rooms)\n  -> on time; only a few rows to sum per reserve (unlike flash sale); display shows held rooms as available;\n  no release event -> cannot combine with the redis gate (database tier only)\n- redis hash hold:{roomTypeId}:{date} (field bookingId = rooms, per-field TTL 600s, redis >= 7.4), inventory deducted at pay,\n  reserve (lua over the M nights, same slot by {roomTypeId}): every night available - sum(held) >= rooms -> HSET on each night\n  -> auto expire, no job; M keys per booking, sum instead of count, one more component just for expiry,\n  lost reserved when redis down -> not worth it at 100 bookings/s\n\n5. How to make booking idempotent? (specific: idempotent)\n- reserve: client Idempotency-Key per booking attempt, UNIQUE (userId, idempotencyKey)\n  -> retry returns the same bookingId\n- pay: conditional update pending -> confirmed, 0 rows -> read status (confirmed: duplicate, ignore; expired: refund)\n\n6. How to deal with surge traffic on hot hotels? (scale: holiday peaks)\n- database CAS: 0 ~ 10k; high total volume (no hot spot) -> shard by hotelId\n- redis gate + database CAS: 10k ~ 100k, only for hot room types\n  avail:{roomTypeId}:{date}, lua: every night >= rooms -> DECRBY rooms on each night; tx fails / released -> INCRBY\n- MQ + database CAS: > 100k, booking requests queued as tasks\n  (task queue, not people queue: room type + dates are already chosen, the system can finish the booking for the user)\n  enqueue: POST /bookings generates bookingId (snowflake, not database auto increment), sends\n           {bookingId, userId, roomTypeId, checkIn, checkOut, rooms} to MQ (partition by roomTypeId), returns bookingId\n  consume: workers run the reserve transaction at database capacity, bookingId = PK\n           (redelivered message -> PK conflict -> skip); no availability -> SET booking:result:{bookingId} EX\n  result:  client polls GET /bookings/:bookingId -> processing (no row yet) | pending (go to pay) | no availability\n  sold out flag for (roomTypeId, dates) -> reject before enqueue",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Deep dive\n\n1. How to ensure no overbooking on any night? (CAP: consistency for booking; specific: multi-night atomicity)\n- database CAS on N inventory rows in one transaction (available >= rooms), rows updated != nights -> ROLLBACK\n- lock rows in date order (SELECT ... ORDER BY date FOR UPDATE, then UPDATE) -> no deadlock between overlapping stays\n- peak 100 bookings/s spread over many room types -> low contention, database CAS is enough (0 ~ 10k), no redis gate\n- availability in search / view is display only, reserve always re-checks\n\n2. How to search in < 200ms? (latency; CAP: availability for searching)\n- database query: scans (hotels in city * room types * nights) rows + group by, competes with booking writes -> slow\n- ES + CDC: one doc per (roomTypeId, date) with hotelId, city, price, available (routing by city)\n  filter city + dates + available >= rooms -> group by roomTypeId (count = nights, sum price) -> sort by total\n  -> off the primary, stale < 1m is OK; still aggregates (hotels * room types * nights) docs per query\n- in-memory availability service + CDC (same split as ctrip hotel query service / meituan room status service:\n  retrieve candidates first, then compute dynamic data from memory)\n  city -> hotelId[], hotelId -> roomTypeId[], roomTypeId -> price[365], available[365] (index = day offset)\n  per room type: every night available >= rooms, total = sum(price) -> cheapest room type per hotel -> sort\n  -> array reads only, no index query; ~22GB (10M room types * 365 days * 6B) -> partition by city; reload on restart\n  ES then only holds static hotel info (keyword / geo / filters) to produce candidates\n- + cache results in redis, key (city, checkIn, checkOut, rooms, sort, page), TTL 1 min -> hot queries in holiday peaks\n\n3. How to store 3.65B inventory rows and scale reads? (scale)\n- partition inventory by date (month), drop past partitions, keep 1 year ahead\n  -> bounded at ~3.65B rows (~180GB at 50B/row)\n- shard inventory + booking by hotelId when one node is not enough\n  (a booking touches one hotel -> single-shard transaction)\n- search never scatters over shards: it goes to ES (deep dive 2); view / reserve route by hotelId\n- view: hotel static info from cache (redis / CDN), availability from read replica\n\n4. How to release unpaid reservations? (specific: auto release)\n- booking status + cron -> stale (cron's period)\n- booking status + delay message (MQ, 10 min) -> on time; one more component\n- booking status + expireAt (lazy): no release job, inventory deducted at pay,\n  reserve sums live pending bookings overlapping each night (available - held >= rooms)\n  -> on time; only a few rows to sum per reserve (unlike flash sale); display shows held rooms as available;\n  no release event -> cannot combine with the redis gate (database tier only)\n- redis hash hold:{roomTypeId}:{date} (field bookingId = rooms, per-field TTL 600s, redis >= 7.4), inventory deducted at pay,\n  reserve (lua over the M nights, same slot by {roomTypeId}): every night available - sum(held) >= rooms -> HSET on each night\n  -> auto expire, no job; M keys per booking, sum instead of count, one more component just for expiry,\n  lost reserved when redis down -> not worth it at 100 bookings/s\n\n5. How to make booking idempotent? (specific: idempotent)\n- reserve: client Idempotency-Key per booking attempt, UNIQUE (userId, idempotencyKey)\n  -> retry returns the same bookingId\n- pay: conditional update pending -> confirmed, 0 rows -> read status (confirmed: duplicate, ignore; expired: refund)\n\n6. How to deal with surge traffic on hot hotels? (scale: holiday peaks)\n- database CAS: 0 ~ 10k; high total volume (no hot spot) -> shard by hotelId\n- redis gate + database CAS: 10k ~ 100k, only for hot room types\n  avail:{roomTypeId}:{date}, lua: every night >= rooms -> DECRBY rooms on each night; tx fails / released -> INCRBY\n- MQ + database CAS: > 100k, booking requests queued as tasks\n  (task queue, not people queue: room type + dates are already chosen, the system can finish the booking for the user)\n  enqueue: POST /bookings generates bookingId (snowflake, not database auto increment), sends\n           {bookingId, userId, roomTypeId, checkIn, checkOut, rooms} to MQ (partition by roomTypeId), returns bookingId\n  consume: workers run the reserve transaction at database capacity, bookingId = PK\n           (redelivered message -> PK conflict -> skip); no availability -> SET booking:result:{bookingId} EX\n  result:  client polls GET /bookings/:bookingId -> processing (no row yet) | pending (go to pay) | no availability\n  sold out flag for (roomTypeId, dates) -> reject before enqueue",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbOLEAvwOaviIZHOskma",
+      "type": "rectangle",
+      "x": 1980,
+      "y": -150,
+      "width": 250,
+      "height": 70,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ao",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 40064326,
+      "version": 1,
+      "versionNonce": 1069750937,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "hbgr1Sy99kKAGfidb37o"
+        },
+        {
+          "id": "hbtIrlD4kNkU8Zg176w9",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "hbgr1Sy99kKAGfidb37o",
+      "type": "text",
+      "x": 1978.5,
+      "y": -140,
+      "width": 253,
+      "height": 50,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "ap",
+      "roundness": null,
+      "seed": 141760659,
+      "version": 1,
+      "versionNonce": 1857991745,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "text": "Availability service\n(in memory, fed by CDC)",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "hbOLEAvwOaviIZHOskma",
+      "originalText": "Availability service\n(in memory, fed by CDC)",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "hbtIrlD4kNkU8Zg176w9",
+      "type": "arrow",
+      "x": 2100,
+      "y": 160,
+      "width": 0,
+      "height": 240,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aq",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 763399273,
+      "version": 1,
+      "versionNonce": 229907586,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1795480000000,
+      "created": 1795480000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -240
+        ]
+      ],
+      "startBinding": {
+        "elementId": "hb6R2aHyaHqbL6NvIYJv",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.47368421052631576,
+          0
+        ]
+      },
+      "endBinding": {
+        "elementId": "hbOLEAvwOaviIZHOskma",
+        "mode": "orbit",
+        "fixedPoint": [
+          0.48,
+          1
+        ]
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "elbowed": false,
+      "moveMidPointsWithElement": false
+    }
+  ]
+}

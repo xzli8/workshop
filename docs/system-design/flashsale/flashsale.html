@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Flash Sale（秒杀）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#EEF2F6;
+  --text:#1B2430; --muted:#5B6673; --border:#D8DEE6; --border-strong:#B9C2CE;
+  --accent:#0F6E7A; --accent-soft:#DCEFF1; --amber:#A8691A; --amber-soft:#F7ECD9;
+  --code-bg:#F0F3F7; --code-text:#1E2A36;
+  --shadow: 0 1px 2px rgba(20,30,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+    --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+    --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+    --code-bg:#161C24; --code-text:#DCE3EB;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+  --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+  --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+  --code-bg:#161C24; --code-text:#DCE3EB;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif; text-wrap:balance; line-height:1.3; margin:0}
+h1{font-size:2.1rem; font-weight:700; letter-spacing:.01em}
+h2{font-size:1.5rem; font-weight:700; padding-top:.4rem}
+h3{font-size:1.12rem; font-weight:600; color:var(--text)}
+h4{font-family:"Noto Sans SC",system-ui,sans-serif; font-size:.95rem; font-weight:700; color:var(--muted); letter-spacing:.02em}
+p{margin:0}
+ul,ol{margin:0; padding-left:1.4em}
+li{margin:.15em 0}
+li::marker{color:var(--muted)}
+strong{font-weight:700}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-size:.86em; background:var(--code-bg); color:var(--code-text); padding:.1em .4em; border-radius:4px}
+pre{
+  margin:0; background:var(--code-bg); color:var(--code-text);
+  border:1px solid var(--border); border-radius:6px;
+  padding:.9rem 1.1rem; font-size:.8rem; line-height:1.55;
+  overflow-x:auto; white-space:pre; tab-size:4;
+}
+pre code{background:none; padding:0; font-size:inherit}
+
+.eyebrow{font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500}
+.page{max-width:1360px; margin:0 auto; padding:0 1.25rem 4rem}
+
+header.top{padding:2.6rem 0 1.8rem; border-bottom:1px solid var(--border)}
+header.top .lead{max-width:66ch; color:var(--muted); margin-top:.9rem; font-size:1rem}
+.threads{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.6rem}
+.thread{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem 1.1rem; box-shadow:var(--shadow)}
+.thread .num{font-family:"JetBrains Mono",monospace; font-size:.75rem; color:var(--accent); letter-spacing:.08em}
+.thread h3{margin-top:.25rem; font-size:1.05rem}
+.thread p{margin-top:.5rem; font-size:.88rem; color:var(--muted); line-height:1.65}
+.thread a{display:inline-block; margin-top:.6rem; font-size:.85rem}
+
+.layout{display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; margin-top:1.5rem}
+main{min-width:0}
+section.part{padding:2.2rem 0 1rem}
+section.part + section.part{border-top:1px solid var(--border)}
+.part-head{display:flex; align-items:baseline; gap:.9rem; margin-bottom:.4rem}
+.part-head .num{font-family:"JetBrains Mono",monospace; color:var(--accent); font-size:.85rem; letter-spacing:.08em}
+.mainline{
+  margin:.9rem 0 1.4rem; padding:.85rem 1.1rem; background:var(--accent-soft);
+  border-radius:6px; font-size:.92rem; line-height:1.7;
+}
+.mainline b{color:var(--accent)}
+.block{display:grid; gap:.8rem; margin-top:1.6rem}
+.block > h3{padding-bottom:.3rem; border-bottom:1px dashed var(--border)}
+.prose{max-width:none}
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem}
+
+.tbl{overflow-x:auto; border:1px solid var(--border); border-radius:6px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.55; min-width:560px}
+th,td{padding:.55rem .75rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--border)}
+th{font-weight:700; color:var(--muted); font-size:.78rem; letter-spacing:.04em; background:var(--surface-2); white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:500; white-space:nowrap}
+table.wl td{white-space:normal; font-weight:400}
+td ul.pts{margin:0; padding-left:1.1em; white-space:normal}
+td ul.pts li{margin:.1em 0}
+table.wl td[rowspan]{font-weight:500}
+table.wl td[rowspan] b{display:block; font-size:1rem}
+.tbl.wide table{min-width:760px}
+.num-col{font-variant-numeric:tabular-nums}
+
+.aside{border:1px dashed var(--border-strong); border-radius:8px; padding:.8rem 1rem; background:var(--surface-2); color:var(--muted); font-size:.9rem; display:grid; gap:.5rem}
+.aside-title{font-weight:700; color:var(--text); font-size:.85rem; letter-spacing:.03em}
+.aside pre{margin:0}
+.aside-sub{font-weight:700; color:var(--text); font-size:.85rem; margin-top:.3rem}
+.aside ul{margin:0; padding-left:1.2em}
+.note{font-size:.88rem; color:var(--muted); padding-left:.9rem; border-left:2px solid var(--border-strong)}
+
+footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--border); color:var(--muted); font-size:.8rem}
+.back{font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top" id="top">
+  <h1>Flash Sale（秒杀）</h1>
+</header>
+<div class="layout">
+<main>
+<div class="aside" style="margin-top:1.6rem">
+<div class="aside-title">要点</div>
+<div class="aside-sub">题目本质</div>
+<ul>
+<li>限量库存，瞬时请求远大于件数（1000 万请求抢 1 万件，99.9% 的请求注定失败）</li>
+<li>三个矛盾：不能超卖、扛住瞬时流量、占位不付款要回收</li>
+</ul>
+<div class="aside-sub">正确性</div>
+<ul>
+<li>数据库条件写是唯一真相，前面加的 Redis、队列只是过滤和削峰</li>
+<li>展示用的余量可以过时，预留时重新校验</li>
+<li>更新 0 行不只一种含义（过期、重复回调都是 0 行），要再读一次状态</li>
+</ul>
+<div class="aside-sub">容易错的点</div>
+<ul>
+<li>lazy 方案下支付必须带 <code>expireAt &gt; now</code>，否则迟到的付款会造成超卖</li>
+<li>Redis 的 key TTL 能自动删除但不能按前缀计数，&quot;每个预留一个 key&quot;数不出总量</li>
+<li>cron 要先扫出过期订单再逐个处理，处理时保留 <code>status = pending</code> 条件（扫描和处理之间用户可能刚付款）</li>
+<li>时间窗属于 Activity，不属于 Item；库存只需要一个 <code>stock</code> 字段</li>
+</ul>
+</div>
+<section class="part" id="problem">
+<div class="part-head"><span class="num">1</span><h2>题目与澄清</h2></div>
+<div class="block"><h3>题目</h3><ul class="prose">
+<li>商家在固定时间开售一批限量商品（比如 1 万件）</li>
+<li>几千万用户在同一时刻点抢购</li>
+<li>抢到的用户预留一件，限时内付款，没付就释放给别人</li>
+<li>不能超卖，要扛住开售头几秒的流量</li>
+</ul></div>
+<div class="block"><h3>澄清</h3><ul class="prose">
+<li>1 万件，1000 万人在开售后 10 秒内点击</li>
+<li>每人限购 1 件</li>
+<li>预留保留 10 分钟，未付款释放</li>
+</ul></div>
+</section>
+<section class="part" id="fr">
+<div class="part-head"><span class="num">2</span><h2>功能需求</h2></div>
+<div class="block"><h3>核心</h3><ul class="prose">
+<li>查看秒杀商品和剩余库存</li>
+<li>活动期间预留 1 件（限购 1 件，保留 10 分钟）</li>
+<li>10 分钟内付款，订单成交</li>
+</ul></div>
+<div class="block"><h3>范围外</h3><ul class="prose">
+<li>商品目录浏览和搜索</li>
+<li>物流、退货、退款、订单历史</li>
+<li>后台创建和配置活动</li>
+</ul></div>
+</section>
+<section class="part" id="nfr">
+<div class="part-head"><span class="num">3</span><h2>非功能需求与估算</h2></div>
+<div class="block"><h3>非功能需求（顺序：CAP、延迟、规模、本题特有）</h3><ul class="prose">
+<li><b>CAP</b>（Consistency, Availability, Partition tolerance，一致性、可用性、分区容错）<ul>
+<li>预留、支付确认：一致性（不超卖）</li>
+<li>库存展示：可用性（最终一致，过时几秒可以接受）</li>
+</ul></li>
+<li><b>延迟</b><ul>
+<li>预留几百毫秒内返回成功或售罄</li>
+<li>库存展示走缓存，几十毫秒</li>
+</ul></li>
+<li><b>规模</b><ul>
+<li>抢购请求峰值约 100 万 QPS（Queries Per Second，每秒请求数），全部打在同一个商品上</li>
+<li>成功的只有 1 万</li>
+</ul></li>
+<li><b>本题特有</b><ul>
+<li>公平：先到先得、防脚本、限购 1 件</li>
+<li>未付款的预留自动释放</li>
+<li>支付回调重复不能重复扣款</li>
+</ul></li>
+</ul></div>
+<div class="block"><h3>估算</h3><ul class="prose">
+<li>1000 万人 10 秒内点击，约 100 万 QPS</li>
+<li>1000 万请求对 1 万件，99.9% 的请求会失败（要在数据库之前挡掉）</li>
+<li>商品页和库存的读请求是抢购请求的几倍（走 CDN 和缓存，不打库存源）</li>
+<li>有意义的写入：最多 1 万笔已付订单（加上过期的），存储量很小</li>
+</ul></div>
+</section>
+<section class="part" id="entities">
+<div class="part-head"><span class="num">4</span><h2>核心实体与 API</h2></div>
+<div class="block"><h3>核心实体</h3><ul class="prose">
+<li>User</li>
+<li>Activity（活动，持有起止时间）</li>
+<li>Item（绑定在活动上）</li>
+<li>Order</li>
+</ul></div>
+<div class="block"><h3>API（与功能需求一一对应）</h3><pre><code>- view item &amp; remaining stock
+GET /items/:itemId -&gt; Item
+
+- reserve 1 unit
+POST /orders -&gt; orderId | sold out
+Header: JWT | session (userId)
+Body: {
+    itemId
+}
+
+- pay within 10 min
+POST /orders/:orderId/pay -&gt; 200 OK
+Header: JWT | session (userId)
+Body: {
+    paymentIntent
+}</code></pre></div>
+</section>
+<section class="part" id="hld">
+<div class="part-head"><span class="num">5</span><h2>高层设计</h2></div>
+<div class="block"><h3>组件（只满足功能需求，全部走数据库）</h3><pre><code>Client -(CDN)-&gt; APIGateway -&gt; Item service  (view)         -&gt; Database (postgresql)
+                           -&gt; Order service (reserve, pay) -&gt; Database (postgresql)
+3rd payment (stripe) -callback-&gt; Order service
+Cron -&gt; Database (release expired reservations)</code></pre></div>
+<div class="block"><h3>表</h3><pre><code>Activity: id, name, startTime, endTime
+Item:     id, activityId, name, stock
+Order:    id, itemId, userId, status: pending | paid | expired, expireAt
+          UNIQUE INDEX (itemId, userId) WHERE status != expired   (postgres partial unique index)</code></pre>
+<ul class="prose">
+<li>过期订单不占限购名额，用户过期后还能再抢</li>
+<li>MySQL 没有部分索引，换成 MySQL 要用别的办法</li>
+</ul></div>
+<div class="block"><h3>reserve</h3><pre><code>(service checks now BETWEEN activity.startTime AND activity.endTime first)
+BEGIN;
+UPDATE item SET stock = stock - 1
+WHERE id = itemId AND stock &gt; 0;
+INSERT INTO order (itemId, userId, status, expireAt)
+VALUES (itemId, userId, pending, now + 10 min);
+COMMIT;
+(0 rows updated -&gt; sold out; unique violation -&gt; already reserved / bought)</code></pre></div>
+<div class="block"><h3>pay（callback）</h3><pre><code>UPDATE order SET status = paid
+WHERE id = orderId AND status = pending;
+(0 rows updated -&gt; read status: paid -&gt; duplicate callback, ignore; expired -&gt; refund)</code></pre></div>
+<div class="block"><h3>release（cron，每分钟）</h3><pre><code>SELECT id, itemId FROM order
+WHERE status = pending AND expireAt &lt; now LIMIT 1000;   (index: status, expireAt)
+
+for each (orderId, itemId):
+BEGIN;
+UPDATE order SET status = expired
+WHERE id = orderId AND status = pending;
+(0 rows updated -&gt; just paid -&gt; skip)
+UPDATE item SET stock = stock + 1 WHERE id = itemId;
+COMMIT;</code></pre></div>
+</section>
+<section class="part" id="deepdive">
+<div class="part-head"><span class="num">6</span><h2>深入（与非功能需求一一对应）</h2></div>
+<div class="block"><h3>1. 怎么保证不超卖（CAP：预留和支付要一致性）</h3><ul class="prose">
+<li>数据库条件写 <code>UPDATE item SET stock = stock - 1 WHERE stock &gt; 0</code>（CAS，Compare-And-Swap，比较并交换；行锁让写入串行）</li>
+<li>库存和订单在同一个事务；支付、释放都是对 <code>status = pending</code> 的条件更新</li>
+<li>数据库是唯一真相，前面加的 Redis 只是过滤</li>
+</ul></div>
+<div class="block"><h3>2. 库存展示怎么保持可用和快（CAP：展示要可用性；延迟几十毫秒）</h3><ul class="prose">
+<li>商品页（静态）：CDN（Content Delivery Network，内容分发网络）</li>
+<li>剩余库存：每个 Item service 实例每 1 秒从 Redis 刷到本地内存</li>
+<li>只用于展示（最多过时 1 秒），预留不信任它</li>
+</ul></div>
+<div class="block"><h3>3. 怎么扛 100 万 QPS 打在一个商品上（规模；预留延迟几百毫秒）</h3><div class="tbl"><table class="wl"><thead><tr>
+<th>档位</th>
+<th>做法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>0 ~ 1 万</td><td>数据库条件写</td><td>基础方案</td></tr>
+<tr><td>1 万 ~ 10 万</td><td>Redis <code>DECR</code> 闸门 + 数据库条件写</td><td>单 Redis 实例；只有抢到的约 1 万个请求进数据库</td></tr>
+<tr><td>超过 10 万</td><td>本地库存缓存为 0 直接拒绝 + 库存拆到 N 个 Redis 分片</td><td><code>stock:{itemId}:{n}</code>，按 <code>hash(userId)</code> 路由；某个分片可能先卖完</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li>Redis 挂了或计数漂移：用数据库的 <code>stock</code> 重建计数器；Redis 不单独做决定，所以不会超卖</li>
+<li>档位数字沿用 ticketmaster 笔记的写法，没有另外查证</li>
+<li>通过闸门的请求仍然同步跑数据库事务，约 1 万个事务更新同一行，排在后面的延迟可能到秒级</li>
+</ul>
+<pre><code>- reserve gate (redis lua, atomic, before the reserve transaction)
+  stock:{itemId}   String, remaining stock
+  bought:{itemId}  Set, userIds that reserved / bought
+
+if SADD bought:{itemId} userId == 0 -&gt; already reserved
+if DECR stock:{itemId} &lt; 0 -&gt; INCR stock:{itemId}; SREM bought:{itemId} userId -&gt; sold out
+ok -&gt; run the reserve transaction (fails -&gt; INCR + SREM)
+release (cron) -&gt; after commit: INCR stock:{itemId}; SREM bought:{itemId} userId</code></pre></div>
+<div class="block"><h3>4. 怎么保证公平（特有：先到先得、防脚本、限购 1 件）</h3><ul class="prose">
+<li>限购：数据库部分唯一索引 + 闸门里的 <code>SADD bought:{itemId}</code>（提前挡掉重复请求）</li>
+<li>防脚本：APIGateway 按 userId 和 IP 限流，预留前验证码</li>
+<li>先到先得：<code>DECR</code> 的执行顺序</li>
+</ul></div>
+<div class="block"><h3>5. 怎么释放未付款的预留（特有：自动释放）</h3><div class="tbl wide"><table class="wl"><thead><tr>
+<th>方案</th>
+<th>库存回来的时间</th>
+<th>代价</th>
+</tr></thead><tbody>
+<tr><td>order status + cron</td><td>最多晚一个 cron 周期</td><td>基础方案</td></tr>
+<tr><td>order status + 延迟消息（MQ，Message Queue，消息队列；延迟 10 分钟）</td><td>准时</td><td>多一个组件</td></tr>
+<tr><td>order status + expireAt（lazy）</td><td>准时</td><td>没有释放任务；预留时数&quot;已付 + 未过期 pending&quot;的订单（小于总量才能预留）；每次预留锁 item 行并数最多 1 万条索引项，比条件写慢，只适合数据库能扛的量级；同一用户过期后再抢，复用他那条过期的行（重置 <code>expireAt</code>）</td></tr>
+<tr><td>Redis Hash <code>reserved:{itemId}</code>（field 是 userId，字段级 TTL 600 秒，Redis 7.4 以上）</td><td>约 1 秒</td><td>预留时检查 <code>HLEN &lt; total</code>，支付时去掉该 field 的 TTL；Redis 挂了预留丢失；过期 field 由后台任务稍后删除，在此之前 <code>HLEN</code> 仍计入（空出来的那件约 1 秒内显示为售罄，只会多数，不会超卖）</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li>key TTL（Time To Live，存活时间）不能直接用于计数器：<code>reserve:{itemId}:{userId}</code> 这种一个预留一个 key 的存法能自动过期，但 Redis 不能按前缀计数</li>
+<li>ticketmaster 能用 <code>SET ticket:{ticketId} userId NX EX 600</code>，是因为每张票有身份，问的是&quot;这张票被占了吗&quot;，不需要计数</li>
+<li>Redis 的过期事件不能用来做释放：事件在 key 真正被删除时才发，不是 TTL 归零那一刻；走 Pub/Sub，订阅方断线期间的事件会丢</li>
+</ul>
+<pre><code>- reserve (lazy release; item.stock = total, never decremented)
+BEGIN;
+SELECT id FROM item WHERE id = itemId FOR UPDATE;
+SELECT count(*) FROM order
+WHERE itemId = itemId AND (status = paid OR (status = pending AND expireAt &gt; now));
+(count &gt;= total -&gt; sold out)
+UPDATE order SET expireAt = now + 10 min
+WHERE itemId = itemId AND userId = userId AND status = pending AND expireAt &lt; now;
+(0 rows updated -&gt; INSERT order (pending, expireAt = now + 10 min); unique violation -&gt; already reserved / bought)
+COMMIT;
+
+- pay (lazy release)
+UPDATE order SET status = paid
+WHERE id = orderId AND status = pending AND expireAt &gt; now;
+(0 rows updated -&gt; read order: paid -&gt; duplicate callback, ignore; else expired -&gt; refund)</code></pre></div>
+<div class="block"><h3>6. 怎么处理重复的支付回调（特有：不重复扣款）</h3><ul class="prose">
+<li>条件更新 pending → paid，更新 0 行就读状态（paid：重复回调，忽略；expired：退款）</li>
+</ul></div>
+</section>
+<section class="part" id="compare">
+<div class="part-head"><span class="num">7</span><h2>和 ticketmaster、酒店预订的区别</h2></div>
+<div class="block"><ul class="prose">
+<li>三道题的对比表见 <a href="../hotelbooking/hotelbooking.html#compare">Hotel Booking 第 7 节</a></li>
+<li>和 ticketmaster 的核心区别：票有身份，一票一个 key，不用计数；秒杀的库存可互换，问的是&quot;还剩几件&quot;</li>
+<li>排队：ticketmaster 排人（放行后用户自己选座），秒杀排订单任务（点抢购时商品已选好，系统可以替用户完成）</li>
+</ul></div>
+</section>
+<footer>图：<code>flashsale.excalidraw</code>（同目录）。来源：<a href="https://www.postgresql.org/docs/current/indexes-partial.html">PostgreSQL Partial Indexes</a>、<a href="https://redis.io/docs/latest/develop/pubsub/keyspace-notifications/">Redis keyspace notifications</a>、<a href="https://redis.io/docs/latest/commands/hexpire/">Redis HEXPIRE</a>、<a href="https://github.com/redis/redis/pull/13172">Redis PR #13172（HLEN 计入已过期 field 的设计说明）</a>。</footer>
+</main>
+</div>
+</div>
+</body>
+</html>

@@ -126,6 +126,42 @@ footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--border); 
 <div class="layout">
 <main>
 
+<div class="aside" style="margin-top:1.6rem">
+  <div class="aside-title">要点</div>
+  <div class="aside-sub">题目本质</div>
+  <ul>
+    <li>每张票有身份（一票一行），预留时问的是"这张票被占了吗"，不需要计数</li>
+    <li>读多写少（约 100:1）；难点在热门场次的瞬时抢票和选座，以及搜索</li>
+  </ul>
+  <div class="aside-sub">预留</div>
+  <ul>
+    <li>四种做法：长事务行锁（不可用）、状态 + 过期 + cron、隐式状态条件写（纯数据库的最优解）、Redis 锁 <code>SET NX EX</code></li>
+    <li>正确性永远在数据库：四种做法最终都靠支付时那条条件 UPDATE 只让一个成功，锁和状态只决定体验和效率</li>
+    <li>多座位：数据库里按 <code>ticketId</code> 排序加锁防死锁；Redis 里用 Lua 先全部检查再逐个 SET，key 带 hash tag 落同一个 slot</li>
+  </ul>
+  <div class="aside-sub">Redis 锁的三个坑</div>
+  <ul>
+    <li>座位图要合并两个源（数据库的 booked 和 Redis 的 reserved）</li>
+    <li>Redis 挂了预留停摆，但不会双卖（数据库条件写兜底）</li>
+    <li>TTL 在支付中途过期会让两人都付成功、其中一个被退款，点支付时要续期</li>
+  </ul>
+  <div class="aside-sub">热门场次</div>
+  <ul>
+    <li>流量三档：数据库条件写（0 ~ 1 万）、Redis 锁 + 数据库条件写（1 万 ~ 10 万）、排队（超过 10 万）</li>
+    <li>排的是人（Sorted Set + admitted 许可）：放行后用户还要自己选座，系统替不了他</li>
+    <li>锁和排队都挡在数据库前面，是二选一：排队后放行速率按数据库容量定，直接条件写预留即可</li>
+  </ul>
+  <div class="aside-sub">搜索和读扩展</div>
+  <ul>
+    <li>搜索用 Elasticsearch，数据库通过 CDC（Change Data Capture，变更数据捕获）同步，ES 只做读不当真相</li>
+    <li>演出、场馆信息读多改少，放 Redis 缓存</li>
+  </ul>
+  <div class="aside-sub">和 flashsale、酒店预订的对比</div>
+  <ul>
+    <li>见 <a href="../hotelbooking/hotelbooking.html#compare">Hotel Booking 第 7 节</a>；另见 <a href="../flashsale/flashsale.html">Flash Sale</a></li>
+  </ul>
+</div>
+
 <section class="part" id="fr">
   <div class="part-head"><span class="num">1</span><h2>功能需求</h2></div>
   <div class="block">
