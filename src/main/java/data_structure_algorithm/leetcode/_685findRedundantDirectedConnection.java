@@ -9,6 +9,7 @@ public class _685findRedundantDirectedConnection {
 
         /**
          * UnionFind: O(NlogN), O(N)
+         * Reference: https://leetcode.doocs.org/lc/685/
          * Note: 首先计算每个节点的入度，如果存在入度为2的节点，我们定位到该节点对应的两条边，分别记为dup[0]和dup[1]。如果在删除dup[1]之后，
          *      剩余的边无法形成树，则说明dup[0]是需要删除的边；否则dup[1]是需要删除的边。如果不存在入度为2的节点，我们遍历数组edges，对于每条边(u, v)，
          *      我们使用并查集维护节点之间的连通性。如果u和v已经连通，说明图中存在有向环，此时当前边即为需要删除的边。

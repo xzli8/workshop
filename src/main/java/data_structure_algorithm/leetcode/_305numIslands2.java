@@ -51,12 +51,14 @@ public class _305numIslands2 {
         class UnionFind {
             private int count;
             private int[] parents;
+            // private int[] size;
 
             public UnionFind(int n) {
                 this.count = n;
                 parents = new int[n];
                 for (int i = 0; i < n; i++) {
                     parents[i] = i;
+                    // size[i] = 1;
                 }
             }
 
@@ -75,6 +77,21 @@ public class _305numIslands2 {
                 count--;
                 return true;
             }
+
+//            public boolean union(int a, int b) {
+//                int pa = find(a), pb = find(b);
+//                if (pa == pb) {
+//                    return false;
+//                }
+//                if (size[pa] > size[pb]) {
+//                    p[pb] = pa;
+//                    size[pa] += size[pb];
+//                } else {
+//                    p[pa] = pb;
+//                    size[pb] += size[pa];
+//                }
+//                return true;
+//            }
 
             public int count() {
                 return count;

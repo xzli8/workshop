@@ -65,12 +65,14 @@ public class _261validTree {
                 // 初始做法：可能导致不平衡，增加时间复杂度
 //                while (parent[x] != x)
 //                    x = parent[x];
+//                return x
 
                 // 路径压缩-写法1
 //                while (parent[x] != x) {
 //                    parent[x] = parent[parent[x]];
 //                    x = parent[x];
 //                }
+//                return x
 
                 // 路径压缩-写法2
                 if (parent[x] != x) {

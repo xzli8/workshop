@@ -41,7 +41,7 @@ Junior Backend Engineer, Marketing Team, Meituan Healthcare Instant Retail. Buil
     \item \textbf{LLM Applications \& AI Agents}: Prompt Engineering (structured output + prefix caching), Context Engineering (summary compaction, history retrieval), RAG (hybrid search, reranking), Function Calling (human-in-the-loop approval), MCP server development, Agent Skills, LangChain/LangGraph orchestration and agent harness design, LangSmith evaluation.
     \item \textbf{Backend \& Distributed Systems}: Java (JUC, JVM, Spring) and Python (FastAPI, asyncio, Pydantic) with common middleware (databases, caches, message queues); Git, Linux, Docker, AWS (ECS, ECR) and CI/CD; experienced in designing, building and keeping large-scale distributed systems stable.
     \item \textbf{Full Stack \& Tools}: React front-end development and end-to-end full-stack delivery, including building end-to-end prototypes independently; daily use of AI coding tools (Claude, Cursor) to speed up delivery.
-    \item \textbf{Soft Skills}: Strong communicator who has led teams to deliver major projects on time and with quality; fast learner and explorer who independently built and operated a B2B SaaS product.
+    \item \textbf{Soft Skills}: Strong communicator who has led teams to deliver major projects on time and with quality; fast learner and explorer.
 \end{itemize}
 
 \section{\faInfo\ Projects}
@@ -121,26 +121,15 @@ Junior Backend Engineer, Marketing Team, Meituan Healthcare Instant Retail. Buil
     \textbf{Result}: field changes, multi-client differences and new pages are all handled on the query side without backend releases, a further about 20\% gain in development efficiency; backend page configurations dropped to zero; performance unchanged.
 \end{itemize}
 
-\datedsubsection{\textbf{B2B SaaS for Rural Small-Business Material Management}}{Independent Developer}
+\datedsubsection{\textbf{Meituan Healthcare Marketing System (0 $\rightarrow$ 1)}}{Core Developer}
 
-\textbf{Project Background}: Small rural businesses still managed production materials by hand; I owned the whole lifecycle alone, from user research to operation.\\
+\textbf{Project Background}: Built on the traffic entry points of Meituan's local-services platform, Meituan Healthcare's integrated marketing system serves both consumers (B2C) and merchants (B2B) and owns the core goals of user acquisition, conversion and activation, retention and monetization. Technically it had to stay highly available under high concurrency while supporting fast iteration of business goals. The system is split by domain into configuration, delivery, campaign, outreach and membership microservices, with caching, message queues, multi-level degradation and circuit breaking keeping core functions available under extreme conditions. I designed and built the configuration, delivery and campaign services.\\
 
 \begin{itemize}
-    \item \textbf{Requirements: user research, domain modeling.} Interviewed real users, mapped the processes, modeled user, product, sales and worker, and assessed feasibility and payoff.
-    \item \textbf{Build and deliver: offline devices, launch, iterate.} Java + React back office; WeChat mini program drives a Bluetooth thermal printer via the vendor SDK for QR-code labels and scan-to-operate; deployed on Tencent Cloud (ICP filed), trained users on site, iterated on feedback.
+    \item \textbf{Configuration: unified model, async batches.} A unified data model stores and manages heterogeneous campaign configurations; an MQ-based batch pipeline handles validation, upload and result notification for large configuration batches.
+    \item \textbf{Delivery: multi-level cache, split large keys.} Marketing material delivery and rendering solves hot keys with multi-level caching and splits large keys to avoid performance degradation.
+    \item \textbf{Campaigns: concurrency safety, sharding.} Campaign mechanics (promotions such as discounts and flash sales, plus engagement such as referrals and check-ins) prevent concurrency issues with distributed locks, database CAS and state machines; database and table sharding handles large-scale storage and queries.
+    \item \textbf{Results: supporting rapid business growth.} DAU from about 500k to 6M (12x), daily orders from about 200k to 3M (15x), and market share from about 20\% to 50\% (2.5x).
 \end{itemize}
-
-%\datedsubsection{\textbf{Meituan Healthcare User Marketing System}}{Core Developer}
-%
-%\textbf{Project Background}: Meituan Healthcare's user marketing runs on the traffic entry points of Meituan's local-services platform and owns the core goals of user acquisition, activation, retention and monetization. The technical challenges were building a high-concurrency, high-availability system to run the business and supporting fast iteration of marketing campaigns.\\
-%
-%\textbf{Key Responsibilities}: Split the marketing system into independent microservices for configuration, delivery, campaigns, outreach and membership; kept core functions available under extreme conditions with caching, message queues, multi-level degradation and circuit breaking; supported fast iteration with a unified data model and an extensible service architecture.
-%\begin{itemize}
-%    \item \textbf{Configuration}: manages campaign configuration, storing heterogeneous data from different campaign types under one unified data model; an MQ-based batch processing system handles validation, upload and result notification for large configuration batches.
-%    \item \textbf{Delivery}: delivers and renders marketing materials such as products; multi-level caching solves hot keys, and large keys are split to avoid performance degradation.
-%    \item \textbf{Campaigns}: builds and runs campaign mechanics; distributed locks, database CAS and state machines prevent concurrency issues, and database and table sharding handles large-scale storage and queries.
-%\end{itemize}
-%
-%\textbf{Results}: Built Meituan Healthcare's user marketing system from 0 to 1 and supported the fast iteration of the marketing business: DAU grew from about 500k to 6M (12x), daily orders from about 200k to 3M (15x), and market share from about 20\% to 50\% (2.5x).
 
 \end{document}

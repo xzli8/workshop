@@ -89,8 +89,10 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   <a class="sub" href="#maya-cost">3.8 Cost and latency</a>
   <a class="sub" href="#maya-eval">3.9 Evaluation</a>
   <a class="sub" href="#maya-guardrail">3.10 Guardrails</a>
-  <a class="sub" href="#maya-impact">3.11 Business impact</a>
-  <a class="sub" href="#maya-mcp">3.12 MCP</a>
+  <a class="sub" href="#maya-evalset">3.11 Eval datasets</a>
+  <a class="sub" href="#maya-trends">3.12 Recent ideas</a>
+  <a class="sub" href="#maya-impact">3.13 Business impact</a>
+  <a class="sub" href="#maya-mcp">3.14 MCP</a>
   <a href="#v360">4. Vendor360</a>
   <a class="sub" href="#v360-star">4.1 STAR</a>
   <a class="sub" href="#v360-hl">4.2 Highlights</a>
@@ -391,7 +393,31 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   </ul>
 </div>
 
-<h3 id="maya-impact">3.11 Business impact</h3>
+<h3 id="maya-evalset">3.11 Eval datasets</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>How did you build the eval datasets?</div>
+  <p>The datasets have to answer two questions: did this change make things worse, and if so, where.</p>
+  <ul>
+    <li><strong>Structure: two layers, unit and chain.</strong> Unit-level datasets test one component, so a failure tells me which component broke. For example, FAQ (Frequently Asked Questions) has two datasets: one only checks whether the right entry was retrieved, the other checks whether the model answered correctly after retrieval. Chain-level datasets test how components work together, mainly memory. The last turn searched for a black dress and now the user says "make it blue" — it must keep the dress and only change the colour. The user said early on that they are allergic to wool, and many turns later they search for clothes — it must still exclude wool.</li>
+    <li><strong>Content: positive and negative cases.</strong> Every dataset tests what the model should do and what it should not do: ask a clarifying question instead of searching, refuse when the answer is not in the knowledge base, not call a tool. With only positive cases, the model gets tuned to search for everything and answer everything. Boundary cases sit in their own group. For example, "how long can I pause for" is a policy question, but "pause my subscription" changes the account. The two sound alike but take completely different paths.</li>
+    <li><strong>Source: start from golden cases, then grow with real usage.</strong> I first hand-wrote a set of golden cases covering every intent, every FAQ entry and every tool — each of the 37 FAQ entries has at least three phrasings. After launch, failed conversations from production become new cases.</li>
+  </ul>
+  <p>Result: the datasets can tell a better design from a worse one. When I changed FAQ retrieval from vector-only to vector plus keyword, the hit rate went from 134 to 147 out of 150 — that conclusion came from this dataset.</p>
+</div>
+
+<h3 id="maya-trends">3.12 Recent ideas</h3>
+<div class="qa">
+  <div class="q"><span class="tag">Follow-up</span>What recent ideas in agent engineering do you find interesting?</div>
+  <p>Three ideas I've been following:</p>
+  <ul>
+    <li><strong>More agents is not better.</strong> Anthropic wrote this January that multi-agent systems are often used where a single agent would do better, and they cost 3 to 10 times more tokens. Only three cases justify splitting: contexts pollute each other, tasks can run in parallel, or splitting makes tool selection more accurate. Maya moved off a single agent because it started picking the wrong tool as tools grew — the third case. And I split by domain, not by role.</li>
+    <li><strong>Longer context is not better.</strong> Chroma tested 18 models: the longer the input, the worse the result, and with distracting information some models answer wrongly with full confidence. Anthropic's view is that context is a finite resource, so you look for the smallest set of high-signal tokens. In Maya I don't pass the full history to the model: it gets the last few turns, a summary, and recalled turns on demand, within 4,000 tokens.</li>
+    <li><strong>Memory is about what to remember, not how much.</strong> Anthropic published an experiment this month: one model wrote more than 400 memory files, another wrote only 9, and the one that wrote less got further. The first one stored state that can be looked up any time and keeps changing, so it went out of date quickly. What is worth remembering is information you can't get anywhere else. In Maya, subscription and order status are fetched live from the backend every time; memory only keeps what the user told us, like their size or a fabric they are allergic to.</li>
+  </ul>
+  <p>All three point the same way: as models get stronger, the engineering work is more about taking things away.</p>
+</div>
+
+<h3 id="maya-impact">3.13 Business impact</h3>
 <div class="qa">
   <div class="q"><span class="tag">Follow-up</span>How did you measure the 30% ticket reduction?</div>
   <p>We compared the monthly ticket volume in those three categories — subscriptions, orders and policies — before and after launch.</p>
@@ -401,7 +427,7 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   <p>We split users 50/50 by user ID. The control group didn't see the Maya entry. We ran it for two weeks and compared the add-to-box rate between the two groups.</p>
 </div>
 
-<h3 id="maya-mcp">3.12 MCP <span class="time">not in the STAR — only if asked about MCP</span></h3>
+<h3 id="maya-mcp">3.14 MCP <span class="time">not in the STAR — only if asked about MCP</span></h3>
 <div class="qa">
   <div class="q"><span class="tag">Follow-up</span>How did you use MCP, and how do you handle identity and access control?</div>
   <p>The same tools, opened to external agents — the model picks the tool, never whose data it touches:</p>
