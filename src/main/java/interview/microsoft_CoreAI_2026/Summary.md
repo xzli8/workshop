@@ -56,3 +56,9 @@
     - 全部异或得到 x = a ^ b；取 x 的最低位 1（x & -x），按这一位把数分成两组，每组各自异或得到 a、b
     - 注意 x 为 Integer.MIN_VALUE 时 x & -x 仍是它本身，不影响结果
 - 代码：data_structure_algorithm/leetcode/_136singleNumber.java、_137singleNumber.java、_260singleNumber.java
+
+## AI Coding 轮：仓库构建计划命令行工具
+- 题目（原文）
+    - A repository contains multiple components that are built and released together. Each component will have a self-contained Dockerfile.
+    - We want a command-line tool that discovers the buildable components in a repository and generates a build plan.
+    - A repository build has one version, and every artifact produced by that build must use that version.
