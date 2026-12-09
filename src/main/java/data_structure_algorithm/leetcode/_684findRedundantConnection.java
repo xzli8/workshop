@@ -12,7 +12,7 @@ public class _684findRedundantConnection {
             UnionFind uf = new UnionFind(n);
             int[] res = new int[2];
             for (int[] edge : edges) {
-                if (uf.isConnected(edge[0], edge[1])) {
+                if (uf.connected(edge[0], edge[1])) {
                     res = edge;
                 } else {
                     uf.union(edge[0], edge[1]);
@@ -47,7 +47,7 @@ public class _684findRedundantConnection {
                 count--;
             }
 
-            public boolean isConnected(int p, int q) {
+            public boolean connected(int p, int q) {
                 return findRoot(p) == findRoot(q);
             }
 

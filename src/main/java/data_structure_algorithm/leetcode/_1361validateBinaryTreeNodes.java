@@ -26,8 +26,12 @@ public class _1361validateBinaryTreeNodes {
             // 用并查集维护连通性，检查是否有环
             UnionFind uf = new UnionFind(n);
             for (int i = 0; i < n; i++) {
-                if (leftChild[i] != -1 && !uf.union(i, leftChild[i])) return false;
-                if (rightChild[i] != -1 && !uf.union(i, rightChild[i])) return false;
+                for (int child : new int[] {leftChild[i], rightChild[i]}) {
+                    if (child == -1) continue;
+                    // 加边前两端已连通，说明有环
+                    if (uf.connected(i, child)) return false;
+                    uf.union(i, child);
+                }
             }
             // 最后判断是否只有一个连通分量
             return uf.count() == 1;
@@ -53,13 +57,15 @@ public class _1361validateBinaryTreeNodes {
                 return parents[x];
             }
 
-            // 如果p和q已经连通，返回false
-            public boolean union(int p, int q) {
+            public void union(int p, int q) {
                 int rootP = find(p), rootQ = find(q);
-                if (rootP == rootQ) return false;
+                if (rootP == rootQ) return;
                 parents[rootP] = rootQ;
                 count--;
-                return true;
+            }
+
+            public boolean connected(int p, int q) {
+                return find(p) == find(q);
             }
 
             public int count() {

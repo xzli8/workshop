@@ -12,7 +12,7 @@ public class _1319makeConnected {
             int unused = 0;
             for (int[] connection : connections) {
                 int a = connection[0], b = connection[1];
-                if (uf.isConnected(a, b)) {
+                if (uf.connected(a, b)) {
                     unused++;
                     continue;
                 }
@@ -55,7 +55,7 @@ public class _1319makeConnected {
             }
 
             // 判断两个节点是否连通
-            public boolean isConnected(int p, int q) {
+            public boolean connected(int p, int q) {
                 return findParent(p) == findParent(q);
             }
 
@@ -88,7 +88,7 @@ public class _1319makeConnected {
             UnionFind uf = new UnionFind(n);
             for (int[] connection : connections) {
                 int a = connection[0], b = connection[1];
-                if (uf.isConnected(a, b)) {
+                if (uf.connected(a, b)) {
                     continue;
                 }
                 uf.connect(a, b);
@@ -130,7 +130,7 @@ public class _1319makeConnected {
             }
 
             // 判断两个节点是否连通
-            public boolean isConnected(int p, int q) {
+            public boolean connected(int p, int q) {
                 return findParent(p) == findParent(q);
             }
 

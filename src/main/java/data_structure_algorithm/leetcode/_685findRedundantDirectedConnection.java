@@ -36,9 +36,11 @@ public class _685findRedundantDirectedConnection {
                     if (i == dup.get(1)) {
                         continue;
                     }
-                    if (!uf.union(edges[i][0] - 1, edges[i][1] - 1)) {
+                    int u = edges[i][0] - 1, v = edges[i][1] - 1;
+                    if (uf.connected(u, v)) {
                         return edges[dup.get(0)];
                     }
+                    uf.union(u, v);
                 }
                 return edges[dup.get(1)];
             }
@@ -46,9 +48,11 @@ public class _685findRedundantDirectedConnection {
             // 当不存在入度为2的节点时，用并查集维护连通性，检查是否有环
             for (int i = 0;; ++i) {
                 // 如果u和v已经连通，说明图中存在有向环，此时当前边即为需要删除的边
-                if (!uf.union(edges[i][0] - 1, edges[i][1] - 1)) {
+                int u = edges[i][0] - 1, v = edges[i][1] - 1;
+                if (uf.connected(u, v)) {
                     return edges[i];
                 }
+                uf.union(u, v);
             }
         }
 
@@ -72,13 +76,15 @@ public class _685findRedundantDirectedConnection {
                 return parents[x];
             }
 
-            // 如果p和q已经连通，返回false
-            public boolean union(int p, int q) {
+            public void union(int p, int q) {
                 int rootP = find(p), rootQ = find(q);
-                if (rootP == rootQ) return false;
+                if (rootP == rootQ) return;
                 parents[rootP] = rootQ;
                 count--;
-                return true;
+            }
+
+            public boolean connected(int p, int q) {
+                return find(p) == find(q);
             }
         }
 

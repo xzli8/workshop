@@ -39,7 +39,8 @@ public class _305numIslands2 {
                 for (int k = 0; k < 4; k++) {
                     int x = i + dirs[k][0], y = j + dirs[k][1];
                     if (x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1
-                            && uf.union(i * n + j, x * n + y)) {
+                            && !uf.connected(i * n + j, x * n + y)) {
+                        uf.union(i * n + j, x * n + y);
                         --cnt;
                     }
                 }
@@ -70,12 +71,15 @@ public class _305numIslands2 {
                 return parents[x];
             }
 
-            public boolean union(int p, int q) {
+            public void union(int p, int q) {
                 int rootP = find(p), rootQ = find(q);
-                if (rootP == rootQ) return false;
+                if (rootP == rootQ) return;
                 parents[rootP] = rootQ;
                 count--;
-                return true;
+            }
+
+            public boolean connected(int p, int q) {
+                return find(p) == find(q);
             }
 
 //            public boolean union(int a, int b) {
