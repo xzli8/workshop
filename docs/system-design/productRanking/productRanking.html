@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Product Ranking（商品排行榜）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#EEF2F6;
+  --text:#1B2430; --muted:#5B6673; --border:#D8DEE6; --border-strong:#B9C2CE;
+  --accent:#0F6E7A; --accent-soft:#DCEFF1; --amber:#A8691A; --amber-soft:#F7ECD9;
+  --code-bg:#F0F3F7; --code-text:#1E2A36;
+  --shadow: 0 1px 2px rgba(20,30,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+    --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+    --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+    --code-bg:#161C24; --code-text:#DCE3EB;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161C; --surface:#1A2029; --surface-2:#212934;
+  --text:#E6EAF0; --muted:#98A4B4; --border:#2B343F; --border-strong:#3B4652;
+  --accent:#5FBDC8; --accent-soft:#16333A; --amber:#DDA755; --amber-soft:#2E2618;
+  --code-bg:#161C24; --code-text:#DCE3EB;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif; text-wrap:balance; line-height:1.3; margin:0}
+h1{font-size:2.1rem; font-weight:700; letter-spacing:.01em}
+h2{font-size:1.5rem; font-weight:700; padding-top:.4rem}
+h3{font-size:1.12rem; font-weight:600; color:var(--text)}
+h4{font-family:"Noto Sans SC",system-ui,sans-serif; font-size:.95rem; font-weight:700; color:var(--muted); letter-spacing:.02em}
+p{margin:0}
+ul,ol{margin:0; padding-left:1.4em}
+li{margin:.15em 0}
+li::marker{color:var(--muted)}
+strong{font-weight:700}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-size:.86em; background:var(--code-bg); color:var(--code-text); padding:.1em .4em; border-radius:4px}
+pre{
+  margin:0; background:var(--code-bg); color:var(--code-text);
+  border:1px solid var(--border); border-radius:6px;
+  padding:.9rem 1.1rem; font-size:.8rem; line-height:1.55;
+  overflow-x:auto; white-space:pre; tab-size:4;
+}
+pre code{background:none; padding:0; font-size:inherit}
+
+.eyebrow{font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500}
+.page{max-width:1360px; margin:0 auto; padding:0 1.25rem 4rem}
+
+header.top{padding:2.6rem 0 1.8rem; border-bottom:1px solid var(--border)}
+header.top .lead{max-width:66ch; color:var(--muted); margin-top:.9rem; font-size:1rem}
+.threads{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.6rem}
+.thread{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem 1.1rem; box-shadow:var(--shadow)}
+.thread .num{font-family:"JetBrains Mono",monospace; font-size:.75rem; color:var(--accent); letter-spacing:.08em}
+.thread h3{margin-top:.25rem; font-size:1.05rem}
+.thread p{margin-top:.5rem; font-size:.88rem; color:var(--muted); line-height:1.65}
+.thread a{display:inline-block; margin-top:.6rem; font-size:.85rem}
+
+.layout{display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; margin-top:1.5rem}
+main{min-width:0}
+section.part{padding:2.2rem 0 1rem}
+section.part + section.part{border-top:1px solid var(--border)}
+.part-head{display:flex; align-items:baseline; gap:.9rem; margin-bottom:.4rem}
+.part-head .num{font-family:"JetBrains Mono",monospace; color:var(--accent); font-size:.85rem; letter-spacing:.08em}
+.mainline{
+  margin:.9rem 0 1.4rem; padding:.85rem 1.1rem; background:var(--accent-soft);
+  border-radius:6px; font-size:.92rem; line-height:1.7;
+}
+.mainline b{color:var(--accent)}
+.block{display:grid; gap:.8rem; margin-top:1.6rem}
+.block > h3{padding-bottom:.3rem; border-bottom:1px dashed var(--border)}
+.prose{max-width:none}
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem}
+
+.tbl{overflow-x:auto; border:1px solid var(--border); border-radius:6px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.55; min-width:560px}
+th,td{padding:.55rem .75rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--border)}
+th{font-weight:700; color:var(--muted); font-size:.78rem; letter-spacing:.04em; background:var(--surface-2); white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:500; white-space:nowrap}
+table.wl td{white-space:normal; font-weight:400}
+td ul.pts{margin:0; padding-left:1.1em; white-space:normal}
+td ul.pts li{margin:.1em 0}
+table.wl td[rowspan]{font-weight:500}
+table.wl td[rowspan] b{display:block; font-size:1rem}
+.tbl.wide table{min-width:760px}
+.num-col{font-variant-numeric:tabular-nums}
+
+.aside{border:1px dashed var(--border-strong); border-radius:8px; padding:.8rem 1rem; background:var(--surface-2); color:var(--muted); font-size:.9rem; display:grid; gap:.5rem}
+.aside-title{font-weight:700; color:var(--text); font-size:.85rem; letter-spacing:.03em}
+.aside pre{margin:0}
+.aside-sub{font-weight:700; color:var(--text); font-size:.85rem; margin-top:.3rem}
+.aside ul{margin:0; padding-left:1.2em}
+.note{font-size:.88rem; color:var(--muted); padding-left:.9rem; border-left:2px solid var(--border-strong)}
+
+footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--border); color:var(--muted); font-size:.8rem}
+.back{font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top" id="top">
+  <h1>Product Ranking（商品排行榜）</h1>
+</header>
+<div class="layout">
+<main>
+<div class="aside" style="margin-top:1.6rem">
+<div class="aside-title">要点</div>
+<div class="aside-sub">题目本质</div>
+<ul>
+<li>按类目和时间窗口取销量 Top K；数据源是订单（已存在），不用建采集管道</li>
+<li>两个澄清决定结构：退单减不减（只增不减才能用堆）、固定窗口还是滑动窗口（滑动要多存一份日计数）</li>
+<li>主线先做最简单的情况（退单不减、固定窗口、单机 Redis），其余都是升级</li>
+</ul>
+<div class="aside-sub">正确性</div>
+<ul>
+<li>有序集合存全量商品，加减之后排序始终正确；堆只留前 K，一旦有减法就找不到补位的商品</li>
+<li>订单数据是事实来源，Redis 里的计数是派生的，每天离线重算覆盖</li>
+<li>退款减在原订单的支付日所属的周期上，不是退款当天</li>
+</ul>
+<div class="aside-sub">容易错的点</div>
+<ul>
+<li>key 里放 category 不放 productId：一个 key 是一张榜，productId 是榜里的成员</li>
+<li>过期时间设在 key 上；有序集合里一个成员的分数是多天的总和，过期也分不出该减多少，所以滑动窗口不能靠过期</li>
+<li>各小段的 Top K 不能合并成整段的 Top K（一个商品可能每段都不是前 K，加起来却是）；只有按商品分片时才能合并各片的 Top K</li>
+<li>去重必须在聚合之前：加成一个数之后就分不出哪条是重复的</li>
+</ul>
+</div>
+<section class="part" id="problem">
+<div class="part-head"><span class="num">1</span><h2>题目与澄清</h2></div>
+<div class="block"><h3>题目</h3><ul class="prose">
+<li>电商站点展示畅销榜</li>
+<li>按类目和时间窗口返回销量最高的 K 个商品</li>
+</ul></div>
+<div class="block"><h3>澄清</h3><div class="tbl wide"><table class="wl"><thead><tr>
+<th>要问的</th>
+<th>假设的回答</th>
+<th>对设计的影响</th>
+</tr></thead><tbody>
+<tr><td>排名指标是什么</td><td>销量（已支付的件数）</td><td>数据源是订单，不用建埋点管道</td></tr>
+<tr><td>退单要不要从销量里减</td><td>先不减</td><td>计数只增不减，堆和有序集合都能用；要减就只能用有序集合（深入 1）</td></tr>
+<tr><td>固定窗口还是滑动窗口</td><td>先固定：自然日 / 周 / 月，展示当前周期至今</td><td>每个周期一个计数，到期换新的；要滑动见深入 2</td></tr>
+<tr><td>榜单维度</td><td>全站 + 各级类目</td><td>key 带 category，一单写约 4 张榜</td></tr>
+<tr><td>规模：商品数、订单量、读量</td><td>商品上亿，订单峰值每秒几万笔，读每秒十万次级</td><td>主线先把功能做对；写、存、读的扩展见深入 3、4、5</td></tr>
+<tr><td>K 多大</td><td>最大 100</td><td>榜单本身很小，可以整份缓存</td></tr>
+</tbody></table></div></div>
+</section>
+<section class="part" id="fr">
+<div class="part-head"><span class="num">2</span><h2>功能需求</h2></div>
+<div class="block"><h3>核心</h3><ul class="prose">
+<li>查询某类目（或全站）在某窗口内销量 Top K 的商品</li>
+<li>支付成功计入销量</li>
+</ul></div>
+<div class="block"><h3>范围外</h3><ul class="prose">
+<li>个性化推荐、搜索</li>
+<li>销售额榜、浏览量榜</li>
+<li>后台配置榜单</li>
+</ul></div>
+</section>
+<section class="part" id="nfr">
+<div class="part-head"><span class="num">3</span><h2>非功能需求与估算</h2></div>
+<div class="block"><h3>非功能需求（顺序：CAP、延迟、规模、本题特有）</h3><ul class="prose">
+<li><b>CAP</b>（Consistency, Availability, Partition tolerance，一致性、可用性、分区容错）：可用性优先，榜单最终一致（延迟小于 1 分钟）</li>
+<li><b>延迟</b>：查询小于 100 毫秒</li>
+<li><b>规模</b>：商品上亿，订单峰值每秒几万笔，读每秒十万次级，类目几千个</li>
+<li><b>本题特有</b><ul>
+<li>销量精确（每一单恰好计一次）</li>
+<li>防刷单</li>
+</ul></li>
+</ul></div>
+<div class="block"><h3>估算</h3><ul class="prose">
+<li>写：每秒 3 万单 × 4 张榜 × 3 个窗口，约每秒 36 万次 <code>ZINCRBY</code>，超过单机 Redis（要预聚合，深入 3）</li>
+<li>成员：每天有成交的商品约千万级，全站榜是最大的 key（深入 4）</li>
+<li>榜单数：几千个类目 × 3 个窗口，约 1 万张小榜（K 最大 100）</li>
+<li>读：每秒 10 万次，全部落在这 1 万张榜上（预计算 + 缓存，深入 5）</li>
+<li>以上数字是假设的量级；单机 Redis 的吞吐沿用 ticketmaster 笔记的写法（每秒 10 万级），没有另外查证</li>
+</ul></div>
+</section>
+<section class="part" id="entities">
+<div class="part-head"><span class="num">4</span><h2>核心实体与 API</h2></div>
+<div class="block"><h3>核心实体</h3><ul class="prose">
+<li>Product</li>
+<li>Order（本系统不拥有订单，它是被计数的事件，对应 YouTube Top-K 里的 View）</li>
+</ul></div>
+<div class="block"><h3>API（与功能需求一一对应）</h3><pre><code>- query top K
+GET /rankings?category={category}&amp;window={day|week|month}&amp;k={k} -&gt; Partial&lt;Product&gt;[]
+(array order = rank)
+
+- count a paid order
+no API, triggered by the order status change (CDC)</code></pre>
+<ul class="prose">
+<li>CDC（Change Data Capture，变更数据捕获）：订阅订单库的变更，写入 Kafka</li>
+</ul></div>
+</section>
+<section class="part" id="hld">
+<div class="part-head"><span class="num">5</span><h2>高层设计</h2></div>
+<div class="block"><h3>组件（退单不减、固定窗口、单机 Redis）</h3><pre><code>Order DB (existing) -CDC-&gt; MQ(Kafka) -&gt; Consumer -ZINCRBY-&gt; Redis (sorted set)
+Client -&gt; APIGateway -&gt; Ranking service -ZREVRANGE-&gt; Redis (sorted set)
+                        Ranking service -batch get-&gt; Product service (existing)</code></pre></div>
+<div class="block"><h3>Redis</h3><pre><code>sales:{category}:{window}:{period}   sorted set
+member: productId, score: sales in the period
+e.g. sales:bags:day:20261209 / sales:bags:week:2026W50 / sales:bags:month:202612</code></pre>
+<ul class="prose">
+<li>用有序集合（Sorted Set，ZSET）而不是堆：一个结构同时完成计数和排序，不需要另存计数，也不需要持有堆的有状态进程</li>
+<li>一个 key 是一张榜；周期结束后 key 过期删除，新周期从空集合开始</li>
+</ul></div>
+<div class="block"><h3>写（Consumer 收到一条支付成功事件）</h3><pre><code>for site-wide + each category level, for day / week / month:
+ZINCRBY sales:{category}:{window}:{current period} quantity productId</code></pre></div>
+<div class="block"><h3>读（Ranking service）</h3><pre><code>ZREVRANGE sales:{category}:{window}:{current period} 0 K-1
+-&gt; batch get products from product service, filter delisted / out of stock</code></pre></div>
+</section>
+<section class="part" id="deepdive">
+<div class="part-head"><span class="num">6</span><h2>深入（主线之上的升级）</h2></div>
+<div class="block"><h3>1. 退单要减（澄清：退单）</h3><ul class="prose">
+<li>结构不变，退款事件做负数的 <code>ZINCRBY</code>；有序集合存全量，减了之后排序仍然正确</li>
+<li>减在原订单支付日所属的周期上（事件里带 <code>paidAt</code>），只减仍是当前周期的 key</li>
+<li>12-01 下单（第 49 周），12-09 退款（第 50 周）：日和周已不是当前周期，跳过；只减 <code>sales:bags:month:202612</code></li>
+</ul></div>
+<div class="block"><h3>2. 要滑动窗口（澄清：窗口；最近 7 天 / 30 天，按天滑动）</h3><ul class="prose">
+<li>一个周期一个计数只有总和，分不出哪部分是 30 天前的</li>
+<li>靠过期做不了：过期设在 key 上，而一个成员的分数是多天的总和</li>
+</ul>
+<div class="tbl wide"><table class="wl"><thead><tr>
+<th>key</th>
+<th>内容</th>
+<th>谁写</th>
+<th>谁读</th>
+</tr></thead><tbody>
+<tr><td><code>sales_day:{category}:{date}</code></td><td>哈希，<code>productId -&gt; 当天净销量</code></td><td>Consumer（上了 Flink 后是 Flink）</td><td>零点任务，只读滑出的那一天</td></tr>
+<tr><td><code>sales_window:{category}:{window}</code></td><td>有序集合，分数为最近 7 或 30 天净销量</td><td>Consumer 加减；零点任务减</td><td>取前 K</td></tr>
+</tbody></table></div>
+<pre><code>- write (one record = (category, productId, orderDay, netDelta))
+HINCRBY sales_day:{category}:{orderDay} productId netDelta
+orderDay inside the window -&gt; ZINCRBY sales_window:{category}:{window} netDelta productId
+(orderDay outside the window, a very late refund -&gt; sales_day only)
+
+- 00:00 (the window slides by one day)
+for each (productId, n) in sales_day of the day sliding out:
+ZINCRBY sales_window:{category}:{window} -n productId
+ZREMRANGEBYSCORE sales_window:{category}:{window} -inf 0</code></pre>
+<ul class="prose">
+<li>退款两个 key 各减一次（都按原订单的支付日）；零点减的是已扣过退款的净值，两边对得上</li>
+<li>零点减法和退款写入可能同时改同一个商品，都用 Redis 脚本原子执行</li>
+<li>为什么要两份：只有 <code>sales_day</code>，每次取榜要把 30 个日桶加一遍；只有 <code>sales_window</code>，零点不知道该减多少</li>
+<li>量小时（每个日桶几万成员）可以只留 <code>sales_day</code>，每几分钟用 <code>ZUNIONSTORE</code> 合并一次</li>
+<li><code>sales_day</code> 是冷数据（30 天约上百 GB，估算），嫌内存贵可以挪到数据库，零点读一次</li>
+</ul></div>
+<div class="block"><h3>3. 写入量大（规模：每秒几万单 × 约 4 张榜 × 3 个窗口）</h3><ul class="prose">
+<li>Consumer 换成 Flink：<code>keyBy(category, productId, orderDay)</code> 做 1 分钟固定窗口求和，每个 key 每分钟只写一次 Redis</li>
+<li>聚合结果是净变化量（下单为正，退款为负，相抵为 0 就不写）</li>
+<li>爆款：只对爆款加盐（<code>productId:0</code> 到 <code>productId:N-1</code>），分散到 N 个子任务，输出时去盐；N 条部分结果在 Redis 里累加，顺序无关</li>
+<li>Kafka 的 key 是 orderId，本身均匀；热点只出现在 Flink 按商品聚合那一步（YouTube Top-K 的 key 是 videoId，热点在 Kafka 分区就出现了）</li>
+<li>收益取决于每个商品每分钟的订单数，订单分散时压缩不明显；之前可以先让 Consumer 攒批用 pipeline 写</li>
+</ul></div>
+<div class="block"><h3>4. 单机 Redis 放不下（规模：商品上亿）</h3><ul class="prose">
+<li>第一步：Redis Cluster 按 key 分布。key 带 category，不同类目的榜落在不同节点，设计不用改</li>
+<li>第二步：单个 key 本身太大（全站榜、头部大类目）才拆单张榜：key 加 <code>{shard}</code>，<code>shard = hash(productId) % P</code></li>
+<li>每个分片各取 Top K，合并 P × K 条得到全局 Top K；结果精确，因为一个商品只在一个分片</li>
+</ul></div>
+<div class="block"><h3>5. 读量大（规模：每秒 10 万次；延迟小于 100 毫秒）</h3><ul class="prose">
+<li>接口返回 <code>Partial&lt;Product&gt;[]</code>，取到 productId 后补商品信息、过滤这一步省不掉；三档的区别是这一步多久做一次、由谁做</li>
+</ul>
+<div class="tbl wide"><table class="wl"><thead><tr>
+<th>档位</th>
+<th>做法</th>
+<th>代价</th>
+</tr></thead><tbody>
+<tr><td>1. 直接读（主线）</td><td>每个请求 <code>ZREVRANGE</code> 取 productId，再批量查 Product service</td><td>每个读请求都打一次 Redis 和一次 Product service；每秒十万次读时 Product service 扛不住</td></tr>
+<tr><td>2. 本地缓存</td><td>Ranking service 本地缓存 5 到 10 秒；过期时由实例自己做一次 <code>ZREVRANGE</code> + 补信息。没有 Ranking Job，没有 <code>ranking</code> key</td><td>每个实例各自刷新：实例数 × 榜单数 ÷ 刷新间隔。50 个实例 × 1 万张榜 ÷ 10 秒，约每秒 5 万次（实例数是假设的）</td></tr>
+<tr><td>3. Ranking Job + <code>ranking</code> key</td><td>定时任务每分钟取 Top K（分片时负责合并），补好商品信息并过滤，写入 <code>ranking:{category}:{window}</code>；Ranking service 只读这个 key，再加本地缓存、Redis 副本和 CDN（Content Delivery Network，内容分发网络）</td><td>全局每张榜每分钟只算一次（约每分钟 1 万次），所有实例共享；多一个定时任务和一个 key</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li>Ranking Job 是由&quot;实例数 × 榜单数&quot;逼出来的，不是由分片逼出来的：不分片时 <code>ZREVRANGE</code> 取出来的就是全局 Top K，不需要合并</li>
+<li>实例少或榜单少时第 2 档就够；第 3 档下 Ranking Job 落后时继续返回旧榜单</li>
+</ul></div>
+<div class="block"><h3>6. 只增不减且量大时，用最小堆省内存（规模；条件：退单不减 + 固定窗口）</h3><ul class="prose">
+<li>计数改用哈希（<code>HINCRBY</code> 返回最新累计值）</li>
+<li>多一个 Aggregator，内存里每个（类目，窗口）一个大小为 K 的最小堆：在堆里就更新；不在且大于堆顶就替换堆顶；否则跳过</li>
+<li>每分钟发布到 <code>ranking</code>，周期结束换新堆</li>
+<li>收益：不维护全量排序。代价：多一个有状态组件，崩溃后要扫哈希重建堆</li>
+<li>有减法（退单要减、滑动窗口）就不能用：堆只留前 K，被减下去后补位的商品不在堆里</li>
+</ul></div>
+<div class="block"><h3>7. 不重不漏（特有：销量精确）</h3><ul class="prose">
+<li>Consumer 阶段：<code>SET dedup:{orderId}:{status} NX</code> 和 <code>ZINCRBY</code> 放在同一个 Redis 脚本里</li>
+<li>Flink 阶段：聚合前按订单号 + 状态用带过期时间的状态去重；checkpoint 保存状态和 Kafka 位点</li>
+<li>sink 按 checkpoint 成批提交，批次号和计数更新放在同一个脚本里，Flink 重放时批次号已存在就跳过</li>
+<li>Redis 主从切换可能丢最近几秒已确认的写入，剩余偏差由每日校正兜底</li>
+</ul></div>
+<div class="block"><h3>8. 计数校正（特有：销量精确）</h3><ul class="prose">
+<li>订单数据是事实来源：每天在数据仓库里离线重算，覆盖 Redis 里的计数</li>
+<li>Redis 数据丢失时走同一条路径恢复</li>
+</ul></div>
+<div class="block"><h3>9. 防刷单（特有）</h3><ul class="prose">
+<li>只在支付成功时计入；退款扣回（深入 1）</li>
+<li>更严格：同一用户同一商品只计一次，或过了退款期才计入（榜单延迟变成几天）</li>
+</ul></div>
+<div class="block"><h3>10. 任意时间范围（精度 1 分钟）</h3><ul class="prose">
+<li>起止时间的组合数不清，不能预计算，只能查询时现算；是预计算榜单之外的另一条路径，延迟几百毫秒到秒级</li>
+<li>分钟 / 小时 / 天三级汇总表放列式分析库（ClickHouse、Druid、Pinot）；聚合 key 细到下单分钟</li>
+<li>查询时中间整天读天表，两头读小时表和分钟表，按商品求和后取前 K</li>
+</ul>
+<div class="tbl"><table class="wl"><thead><tr>
+<th>段（12-01 10:17 到 12-06 15:42，共 7525 分钟）</th>
+<th>读哪张表</th>
+<th>桶数</th>
+</tr></thead><tbody>
+<tr><td>12-01 10:17 到 11:00</td><td>分钟表</td><td class="num-col">43</td></tr>
+<tr><td>12-01 11:00 到 24:00</td><td>小时表</td><td class="num-col">13</td></tr>
+<tr><td>12-02 到 12-05</td><td>天表</td><td class="num-col">4</td></tr>
+<tr><td>12-06 00:00 到 15:00</td><td>小时表</td><td class="num-col">15</td></tr>
+<tr><td>12-06 15:00 到 15:42</td><td>分钟表</td><td class="num-col">42</td></tr>
+<tr><td>合计</td><td></td><td class="num-col">117</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li>不用前缀和：退款要改历史某一分钟，这个商品之后所有分钟的累计值都要跟着改；分钟桶只改一行</li>
+<li>订单量小时直接查订单表只读副本（<code>WHERE</code> 范围 + <code>GROUP BY product_id</code>）就够</li>
+</ul></div>
+<div class="block"><h3>11. 指标换成浏览量</h3><ul class="prose">
+<li>没有现成数据源，要建埋点管道；只增不减，可以接受近似</li>
+<li>换成 <a href="../topk/topk.html">Top-K YouTube Views</a> 那套</li>
+</ul></div>
+</section>
+<section class="part" id="compare">
+<div class="part-head"><span class="num">7</span><h2>和 YouTube Top-K 的区别</h2></div>
+<div class="block"><div class="tbl wide"><table class="wl"><thead><tr>
+<th></th>
+<th>YouTube 播放量</th>
+<th>商品销量</th>
+</tr></thead><tbody>
+<tr><td>数据源</td><td>埋点事件，要新建采集管道</td><td>订单库变更，已存在</td></tr>
+<tr><td>Kafka 的 key</td><td><code>videoId</code>（热点视频在这里就要加盐）</td><td><code>orderId</code>（均匀；加盐放在 Flink 聚合前）</td></tr>
+<tr><td>Flink 聚合 key</td><td><code>videoId</code></td><td><code>(category, productId, orderDay)</code>，结果是净变化量</td></tr>
+<tr><td>增减</td><td>只增</td><td>退单要扣时有增有减</td></tr>
+<tr><td>Top K 结构</td><td>Aggregator 内存里的最小堆</td><td>有序集合；只增不减且量大时才换堆</td></tr>
+<tr><td>计数存哪</td><td>数据库窗口表</td><td>Redis</td></tr>
+<tr><td>重复消息</td><td>可容忍</td><td>聚合前按订单号去重</td></tr>
+<tr><td>榜单数量</td><td>全站一张</td><td>每个类目一张，一单写多张榜</td></tr>
+<tr><td>校正</td><td>可选</td><td>每天从订单数据离线重算</td></tr>
+<tr><td>返回前</td><td>直接返回</td><td>补商品信息，过滤下架和无货</td></tr>
+</tbody></table></div>
+<ul class="prose">
+<li>滑动窗口两边的共同点：有减法就要全量有序的结构。Hello Interview 原文用的是窗口表上 <code>views</code> 列的索引，这里用 Redis 有序集合</li>
+<li>YouTube 滑动窗口靠滞后一个窗口的消费者重读 Kafka 做减法；这里日计数留在 Redis 里，零点直接读</li>
+</ul></div>
+</section>
+<footer>图：<code>productRanking.excalidraw</code>（同目录）。来源：<a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k">Hello Interview: YouTube Top K</a>（滑动窗口、专用数据库两节）、<a href="https://redis.io/docs/latest/commands/hexpire/">Redis HEXPIRE</a>（字段级过期是 7.4 为哈希加的；有序集合成员级过期没有查到官方支持）。规模数字、内存估算、Flink sink 的幂等写法是这份笔记自己的设计和估算，没有外部来源。</footer>
+</main>
+</div>
+</div>
+</body>
+</html>
